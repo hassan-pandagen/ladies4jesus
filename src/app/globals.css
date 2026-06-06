@@ -1,26 +1,191 @@
 @import "tailwindcss";
 
+/* =====================================================================
+   Ladies 4 Jesus — "Soft & Sacred" design system
+   Reverent · feminine · timeless. Built for readability (older audience):
+   18px base, AA-contrast text, large tap targets, reduced-motion aware.
+   ===================================================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* Surfaces */
+  --background: #fbf6f1; /* warm cream */
+  --foreground: #3a2e34; /* cocoa — body text (high contrast on cream) */
+  --card: #ffffff;
+  --card-foreground: #3a2e34;
+
+  /* Brand */
+  --blush: #e8b4c4; /* primary soft pink */
+  --blush-soft: #f7e2e9; /* pale tint for fills */
+  --blush-tint: #fdeef3; /* lightest wash */
+  --rose: #c16a89; /* accent */
+  --rose-deep: #9e466a; /* AA link / accent text on light */
+  --plum: #4a2f3c; /* headings */
+  --gold: #c99a4e; /* warm gold accent */
+  --gold-soft: #ead9b6;
+  --muted: #7c6b73; /* muted/secondary text (AA on cream) */
+  --border: #efe0e6; /* hairline */
+  --ring: #9e466a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-blush: var(--blush);
+  --color-blush-soft: var(--blush-soft);
+  --color-blush-tint: var(--blush-tint);
+  --color-rose: var(--rose);
+  --color-rose-deep: var(--rose-deep);
+  --color-plum: var(--plum);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), ui-serif, Georgia, "Times New Roman",
+    serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    font-size: 1.125rem; /* 18px base for comfortable reading */
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-cormorant), ui-serif, Georgia, serif;
+    color: var(--plum);
+    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* Visible, on-brand focus ring everywhere (keyboard accessibility) */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background-color: var(--blush);
+    color: var(--plum);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- Skip link (accessibility) ---------- */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-160%);
+  background: var(--plum);
+  color: #fff;
+  padding: 0.625rem 1.1rem;
+  border-radius: 0.625rem;
+  font-size: 0.95rem;
+  transition: transform 0.2s ease;
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* ---------- Motion (tasteful, all CSS — no JS animation lib) ---------- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-18px) scale(1.04);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-fade-in {
+  animation: fade-in 1s ease both;
+}
+.float-slow {
+  animation: float-slow 16s ease-in-out infinite;
+}
+
+.delay-1 {
+  animation-delay: 0.12s;
+}
+.delay-2 {
+  animation-delay: 0.24s;
+}
+.delay-3 {
+  animation-delay: 0.36s;
+}
+.delay-4 {
+  animation-delay: 0.48s;
+}
+.delay-5 {
+  animation-delay: 0.6s;
+}
+
+/* Note: scroll-reveal intentionally omitted. Sections render fully visible
+   for a consistent first impression on every browser (incl. older iOS
+   Safari). Entrance motion is reserved for the hero (.animate-fade-up). */
+
+/* ---------- Respect reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .animate-fade-up,
+  .animate-fade-in,
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
