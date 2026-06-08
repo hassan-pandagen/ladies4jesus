@@ -15,18 +15,18 @@
   --card: #ffffff;
   --card-foreground: #3a2e34;
 
-  /* Brand */
-  --blush: #e8b4c4; /* primary soft pink */
-  --blush-soft: #f7e2e9; /* pale tint for fills */
-  --blush-tint: #fdeef3; /* lightest wash */
-  --rose: #c16a89; /* accent */
-  --rose-deep: #9e466a; /* AA link / accent text on light */
+  /* Brand — client pink: #fb5fab */
+  --blush: #fdb5d5; /* light pink tint */
+  --blush-soft: #fee2ef; /* pale fill */
+  --blush-tint: #fff3f8; /* lightest wash */
+  --rose: #fb5fab; /* client primary pink */
+  --rose-deep: #c4197b; /* darkened for AA text on light */
   --plum: #4a2f3c; /* headings */
   --gold: #c99a4e; /* warm gold accent */
   --gold-soft: #ead9b6;
   --muted: #7c6b73; /* muted/secondary text (AA on cream) */
-  --border: #efe0e6; /* hairline */
-  --ring: #9e466a;
+  --border: #fbd6e8; /* hairline */
+  --ring: #fb5fab;
 }
 
 @theme inline {
@@ -50,6 +50,7 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-cormorant), ui-serif, Georgia, "Times New Roman",
     serif;
+  --font-heading: var(--font-lora), ui-serif, Georgia, serif;
 }
 
 /* ---------- Base ---------- */

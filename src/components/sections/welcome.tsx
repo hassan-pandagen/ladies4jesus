@@ -9,7 +9,7 @@ export function Welcome() {
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-rose-deep">
             Our Heart
           </p>
-          <h2 className="mt-3 text-4xl font-semibold text-plum sm:text-5xl">
+          <h2 className="mt-3 text-4xl font-semibold text-plum sm:text-5xl" style={{fontFamily:"var(--font-heading)"}}>
             A safe place to be real about faith
           </h2>
           <div className="mt-6 space-y-5 text-lg leading-relaxed text-foreground/85">

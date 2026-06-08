@@ -20,7 +20,7 @@ export function StoryCta() {
           </div>
 
           <div className="relative mx-auto max-w-2xl">
-            <h2 className="text-balance text-4xl font-semibold text-white sm:text-5xl">
+            <h2 className="text-balance text-4xl font-semibold text-white sm:text-5xl" style={{fontFamily:"var(--font-heading)"}}>
               Your story could be someone&apos;s reason to hold on
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-white/85">

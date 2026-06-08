@@ -65,7 +65,7 @@ export function Featured() {
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-rose-deep">
             Where to begin
           </p>
-          <h2 className="mt-3 text-4xl font-semibold text-plum sm:text-5xl">
+          <h2 className="mt-3 text-4xl font-semibold text-plum sm:text-5xl" style={{fontFamily:"var(--font-heading)"}}>
             Find your place in the community
           </h2>
           <p className="mt-4 text-lg text-foreground/80">
