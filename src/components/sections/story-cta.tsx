@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 import { Container } from "@/components/ui/container";
 
 export function StoryCta() {
@@ -7,6 +8,13 @@ export function StoryCta() {
       <Container>
         <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-plum via-rose-deep to-rose px-7 py-16 text-center shadow-xl sm:px-12 sm:py-20">
           <div aria-hidden className="pointer-events-none absolute inset-0">
+            <Image
+              src="/images/cta-texture.jpeg"
+              alt=""
+              fill
+              className="object-cover opacity-20 mix-blend-overlay"
+              sizes="100vw"
+            />
             <div className="absolute -left-10 -top-10 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
             <div className="absolute -bottom-12 -right-8 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />
           </div>

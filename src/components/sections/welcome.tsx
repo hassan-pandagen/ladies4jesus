@@ -1,4 +1,4 @@
-import { Heart } from "lucide-react";
+import Image from "next/image";
 import { Container } from "@/components/ui/container";
 
 export function Welcome() {
@@ -19,7 +19,7 @@ export function Welcome() {
               full of faith or full of questions, you are welcome here.
             </p>
             <p>
-              This is a community where we encourage one another — sharing the
+              This is a community where we encourage one another &mdash; sharing the
               real moments where Jesus met us, lifting each other in prayer, and
               remembering that we are never walking alone.
             </p>
@@ -35,21 +35,31 @@ export function Welcome() {
           <p className="text-sm text-muted">Founder, Ladies 4 Jesus</p>
         </div>
 
-        {/* Decorative verse card — a founder photo can join or replace this later */}
         <div className="reveal relative">
           <div
             aria-hidden
             className="absolute -inset-4 -z-10 rounded-[2.5rem] bg-gradient-to-br from-blush/40 to-gold-soft/30 blur-2xl"
           />
-          <figure className="rounded-[1.75rem] border border-border bg-card p-9 shadow-xl shadow-rose/5">
-            <Heart className="text-rose" size={32} />
-            <blockquote className="mt-5 font-display text-3xl leading-snug text-plum sm:text-[2.2rem]">
-              “I can do all things through Christ who strengthens me.”
-            </blockquote>
-            <figcaption className="mt-5 text-sm font-medium uppercase tracking-[0.18em] text-rose-deep">
-              Philippians 4:13
-            </figcaption>
-          </figure>
+          <div className="relative overflow-hidden rounded-[1.75rem] shadow-2xl shadow-rose/15">
+            <div className="relative h-[480px] w-full">
+              <Image
+                src="/images/founder.jpeg"
+                alt="Founder of Ladies 4 Jesus"
+                fill
+                className="object-cover"
+                sizes="(min-width: 768px) 50vw, 100vw"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-plum/80 via-plum/25 to-transparent" />
+            </div>
+            <div className="absolute bottom-0 left-0 right-0 p-8">
+              <blockquote className="font-display text-2xl italic leading-snug text-white sm:text-3xl">
+                &ldquo;I can do all things through Christ who strengthens me.&rdquo;
+              </blockquote>
+              <p className="mt-4 text-sm font-medium uppercase tracking-[0.18em] text-white/70">
+                Philippians 4:13
+              </p>
+            </div>
+          </div>
         </div>
       </Container>
     </section>

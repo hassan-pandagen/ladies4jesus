@@ -1,4 +1,5 @@
 import { Sparkles, ArrowRight } from "lucide-react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/lib/site";
@@ -8,18 +9,19 @@ const pills = ["Devotionals", "Testimonies", "Honest Q&A", "A place to belong"];
 export function Hero() {
   return (
     <section id="top" className="relative overflow-hidden">
-      {/* Soft & Sacred decorative background — all CSS, no images required */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-blush-tint via-background to-background"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div className="float-slow absolute -left-24 -top-24 h-96 w-96 rounded-full bg-blush/45 blur-3xl" />
-        <div className="float-slow delay-3 absolute -right-24 top-24 h-80 w-80 rounded-full bg-gold-soft/40 blur-3xl" />
-        <div className="absolute left-1/2 top-8 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-rose/10 blur-3xl" />
+      {/* Full-bleed hero image */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <Image
+          src="/images/hero.jpeg"
+          alt=""
+          fill
+          className="object-cover object-center"
+          sizes="100vw"
+          priority
+        />
+        {/* Gradient overlay — keeps text readable */}
+        <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/70 to-background/30" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/60" />
       </div>
 
       <Container className="relative flex flex-col items-center pb-20 pt-16 text-center sm:pb-28 sm:pt-24">
@@ -65,9 +67,22 @@ export function Hero() {
         </div>
 
         <p className="animate-fade-in delay-5 mt-12 font-display text-2xl italic text-plum/80">
-          “Be still, and know that I am God.”{" "}
-          <span className="not-italic text-rose-deep">— Psalm 46:10</span>
+          &ldquo;Be still, and know that I am God.&rdquo;{" "}
+          <span className="not-italic text-rose-deep">&mdash; Psalm 46:10</span>
         </p>
+
+        {/* Community photo preview strip */}
+        <div className="animate-fade-in delay-5 mt-10 grid w-full max-w-2xl grid-cols-3 gap-3">
+          {[
+            { src: "/images/card-stories.jpeg", alt: "Stories" },
+            { src: "/images/card-thoughts.jpeg", alt: "Devotionals" },
+            { src: "/images/card-gotjesus.png", alt: "Got Jesus?" },
+          ].map(({ src, alt }) => (
+            <div key={src} className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-md">
+              <Image src={src} alt={alt} fill className="object-cover" sizes="(min-width: 640px) 220px, 33vw" />
+            </div>
+          ))}
+        </div>
       </Container>
     </section>
   );
