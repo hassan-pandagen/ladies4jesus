@@ -1,0 +1,55 @@
+import { defineConfig } from "sanity";
+import { structureTool } from "sanity/structure";
+import { visionTool } from "@sanity/vision";
+
+import { siteSettings } from "./src/sanity/schemas/siteSettings";
+import { devotional } from "./src/sanity/schemas/devotional";
+import { testimony } from "./src/sanity/schemas/testimony";
+import { qa } from "./src/sanity/schemas/qa";
+import { comment } from "./src/sanity/schemas/comment";
+import { page } from "./src/sanity/schemas/page";
+
+export default defineConfig({
+  name: "ladies4jesus",
+  title: "Ladies 4 Jesus",
+  projectId: "yhnrn8rr",
+  dataset: "production",
+  basePath: "/studio",
+  plugins: [
+    structureTool({
+      structure: (S) =>
+        S.list()
+          .title("Content")
+          .items([
+            S.listItem()
+              .title("Site Settings")
+              .child(
+                S.document()
+                  .schemaType("siteSettings")
+                  .documentId("siteSettings")
+              ),
+            S.divider(),
+            S.listItem()
+              .title("Devotionals / Thoughts to Ponder")
+              .child(S.documentTypeList("devotional").title("Devotionals")),
+            S.listItem()
+              .title("Stories & Testimonies")
+              .child(S.documentTypeList("testimony").title("Testimonies")),
+            S.listItem()
+              .title("Questions & Answers")
+              .child(S.documentTypeList("qa").title("Q&A")),
+            S.listItem()
+              .title("Comments")
+              .child(S.documentTypeList("comment").title("Comments")),
+            S.divider(),
+            S.listItem()
+              .title("Pages")
+              .child(S.documentTypeList("page").title("Pages")),
+          ]),
+    }),
+    visionTool({ defaultApiVersion: "2024-01-01" }),
+  ],
+  schema: {
+    types: [siteSettings, devotional, testimony, qa, comment, page],
+  },
+});

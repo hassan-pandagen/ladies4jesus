@@ -1,6 +1,5 @@
-import { Sparkles, ArrowRight } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/lib/site";
 
@@ -19,11 +18,8 @@ export function Hero() {
           sizes="100vw"
           priority
         />
-        {/* Base wash — ensures all text is readable */}
         <div className="absolute inset-0 bg-background/60" />
-        {/* Left reinforcement for text column */}
         <div className="absolute inset-0 bg-gradient-to-r from-background/70 via-background/30 to-transparent" />
-        {/* Bottom fade into next section */}
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/80" />
       </div>
 
@@ -41,28 +37,11 @@ export function Hero() {
           {siteConfig.tagline}
         </p>
 
-        <div className="animate-fade-up delay-3 mt-9 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
-          <Button href="#stories" size="lg" className="w-full sm:w-auto">
-            Share Your Story <ArrowRight size={20} />
-          </Button>
-          <Button
-            href="#thoughts"
-            size="lg"
-            variant="secondary"
-            className="w-full sm:w-auto"
-          >
-            Read Devotionals
-          </Button>
-        </div>
-
         <div className="animate-fade-up delay-4 mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-full bg-card/60 px-6 py-2.5 text-sm font-medium text-foreground/80 backdrop-blur-sm">
           {pills.map((pill, i) => (
             <span key={pill} className="inline-flex items-center gap-4">
               {i > 0 && (
-                <span
-                  aria-hidden
-                  className="h-1 w-1 rounded-full bg-rose/50"
-                />
+                <span aria-hidden className="h-1 w-1 rounded-full bg-rose/50" />
               )}
               {pill}
             </span>

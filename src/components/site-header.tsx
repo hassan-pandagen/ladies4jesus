@@ -2,21 +2,31 @@
 
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui/logo";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { navItems } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export function SiteHeader() {
+export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
 
-  // Close on Escape + lock body scroll while the mobile menu is open.
+  // Scroll-aware: header condenses + gains a frosted background after scrolling.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Mobile menu: close on Escape + lock body scroll while open.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
@@ -26,39 +36,66 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-md">
-      <Container className="flex h-20 items-center justify-between gap-4">
-        <a
-          href="#top"
-          className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-deep"
-          aria-label="Ladies 4 Jesus — home"
-        >
-          <Logo />
-        </a>
+    <header
+      className={cn(
+        "sticky top-0 z-50 transition-all duration-300",
+        scrolled
+          ? "border-b border-border/70 bg-background/80 shadow-[0_4px_24px_-12px_rgba(74,47,60,0.25)] backdrop-blur-xl"
+          : "border-b border-transparent bg-background/50 backdrop-blur-md"
+      )}
+    >
+      <Container
+        className={cn(
+          "relative flex items-center justify-between transition-all duration-300",
+          scrolled ? "h-16" : "h-20"
+        )}
+      >
+        {/* Spacer (mobile only) to balance the right-side toggle so the logo centers */}
+        <span aria-hidden className="h-11 w-11 lg:hidden" />
 
-        {/* Desktop navigation */}
-        <nav
-          aria-label="Primary"
-          className="hidden items-center gap-7 lg:flex"
-        >
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="group relative text-[0.98rem] font-medium text-foreground/80 transition-colors hover:text-rose-deep"
-            >
-              {item.label}
-              <span className="absolute -bottom-1.5 left-0 h-0.5 w-0 rounded-full bg-rose transition-all duration-300 group-hover:w-full" />
-            </a>
-          ))}
-        </nav>
+        {/* CENTER — logo + nav as one centered group */}
+        <div className="flex items-center gap-3 lg:absolute lg:left-1/2 lg:-translate-x-1/2">
+          <Link
+            href="/"
+            aria-label="Ladies 4 Jesus — home"
+            className="flex shrink-0 items-center rounded-full transition-transform duration-200 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-deep"
+          >
+            <Logo logoUrl={logoUrl} />
+          </Link>
 
-        <div className="flex items-center gap-2">
-          <Button href="#stories" size="md" className="hidden sm:inline-flex">
+          <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+            {navItems.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative whitespace-nowrap rounded-full px-4 py-2 text-[0.925rem] font-medium tracking-tight transition-colors duration-200",
+                    active
+                      ? "text-rose-deep"
+                      : "text-foreground/70 hover:bg-blush-tint hover:text-plum"
+                  )}
+                >
+                  {item.label}
+                  {active && (
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-4 -bottom-0.5 h-[2px] rounded-full bg-rose"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* RIGHT — CTA + mobile toggle */}
+        <div className="flex shrink-0 items-center gap-2 lg:ml-auto">
+          <Button href="/stories/submit" size="md" className="hidden lg:inline-flex">
             Share Your Story
           </Button>
-
-          {/* Mobile menu toggle */}
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -67,60 +104,56 @@ export function SiteHeader() {
             aria-label={open ? "Close menu" : "Open menu"}
             className="inline-flex h-11 w-11 items-center justify-center rounded-full text-plum transition-colors hover:bg-blush-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-deep lg:hidden"
           >
-            {open ? <X size={26} /> : <Menu size={26} />}
+            {open ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
       </Container>
 
-      {/* Mobile menu panel */}
-      <div
-        id="mobile-menu"
-        className={cn(
-          "lg:hidden",
-          open ? "pointer-events-auto" : "pointer-events-none",
-        )}
-      >
-        {/* backdrop */}
+      {/* Mobile menu */}
+      <div id="mobile-menu" className={cn("lg:hidden", open ? "pointer-events-auto" : "pointer-events-none")}>
         <button
           type="button"
           tabIndex={-1}
           aria-hidden="true"
           onClick={() => setOpen(false)}
           className={cn(
-            "fixed inset-0 top-20 z-40 bg-plum/20 backdrop-blur-sm transition-opacity duration-300",
-            open ? "opacity-100" : "opacity-0",
+            "fixed inset-0 top-16 z-40 bg-plum/20 backdrop-blur-sm transition-opacity duration-300",
+            open ? "opacity-100" : "opacity-0"
           )}
         />
         <div
           className={cn(
-            "absolute inset-x-0 top-full z-50 origin-top border-b border-border bg-background shadow-xl transition-all duration-300",
-            open
-              ? "visible translate-y-0 opacity-100"
-              : "invisible -translate-y-2 opacity-0",
+            "absolute inset-x-0 top-full z-50 border-b border-border bg-background shadow-xl transition-all duration-300",
+            open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
           )}
         >
           <Container className="py-5">
-            <ul className="flex flex-col divide-y divide-border/70">
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className="flex flex-col gap-0.5 py-3.5 transition-colors hover:text-rose-deep"
-                  >
-                    <span className="font-display text-xl font-semibold text-plum">
-                      {item.label}
-                    </span>
-                    {item.description && (
-                      <span className="text-sm text-muted">
-                        {item.description}
+            <ul className="flex flex-col divide-y divide-border/60">
+              {navItems.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex flex-col gap-0.5 py-3.5 transition-colors",
+                        active ? "text-rose-deep" : "text-plum hover:text-rose-deep"
+                      )}
+                    >
+                      <span className="text-lg font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+                        {item.label}
                       </span>
-                    )}
-                  </a>
-                </li>
-              ))}
+                      {item.description && (
+                        <span className="text-sm text-foreground/60">{item.description}</span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
-            <Button href="#stories" size="lg" className="mt-5 w-full">
+            <Button href="/stories/submit" size="lg" className="mt-5 w-full">
               Share Your Story
             </Button>
           </Container>

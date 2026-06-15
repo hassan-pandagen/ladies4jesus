@@ -9,7 +9,7 @@ const base =
   "inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-wide transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-deep";
 
 const variantStyles: Record<Variant, string> = {
-  primary: "bg-rose-deep text-white shadow-sm hover:bg-rose hover:shadow-lg",
+  primary: "bg-rose text-white shadow-sm hover:bg-rose-deep hover:shadow-lg",
   secondary:
     "bg-card text-plum ring-1 ring-border shadow-sm hover:text-rose-deep hover:ring-rose/40",
   ghost: "text-rose-deep hover:bg-blush-tint",

@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { Container } from "@/components/ui/container";
 
 export function StoryCta() {
@@ -28,12 +29,12 @@ export function StoryCta() {
               through. Share your testimony and become an encouragement to a
               sister you may never meet.
             </p>
-            <a
-              href="#stories"
+            <Link
+              href="/stories/submit"
               className="mt-9 inline-flex h-14 items-center justify-center gap-2 rounded-full bg-white px-8 text-lg font-medium text-rose-deep shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               Share Your Story <ArrowRight size={20} />
-            </a>
+            </Link>
           </div>
         </div>
       </Container>

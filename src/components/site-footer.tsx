@@ -1,11 +1,9 @@
 import { Mail } from "lucide-react";
+import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/ui/logo";
 import { navItems, siteConfig } from "@/lib/site";
 
-// Monochrome brand glyphs (lucide dropped brand icons). Single-path, so they
-// inherit `currentColor` and flip cleanly on hover. Links are placeholders
-// until the ministry provides real social URLs.
 const socials = [
   {
     label: "Facebook",
@@ -26,16 +24,13 @@ const socials = [
 
 export function SiteFooter() {
   return (
-    <footer
-      id="contact"
-      className="scroll-mt-24 border-t border-border bg-blush-tint/60"
-    >
+    <footer className="border-t border-border bg-blush-tint/60">
       {/* Closing verse */}
       <div className="border-b border-border/70">
         <Container className="py-12 text-center">
           <p className="mx-auto max-w-2xl font-display text-2xl leading-snug text-plum sm:text-3xl">
-            “She is clothed with strength and dignity, and she laughs without
-            fear of the future.”
+            &ldquo;She is clothed with strength and dignity, and she laughs without
+            fear of the future.&rdquo;
           </p>
           <p className="mt-3 text-sm font-medium uppercase tracking-[0.2em] text-rose-deep">
             Proverbs 31:25
@@ -47,10 +42,9 @@ export function SiteFooter() {
         {/* Brand + contact */}
         <div className="md:col-span-5">
           <Logo />
-          <p className="mt-4 max-w-sm text-base leading-relaxed text-muted">
+          <p className="mt-4 max-w-sm text-base leading-relaxed text-foreground/60">
             {siteConfig.tagline}
           </p>
-
           <a
             href={`mailto:${siteConfig.email}`}
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-card px-4 py-2.5 text-sm font-medium text-plum shadow-sm ring-1 ring-border transition-colors hover:text-rose-deep hover:ring-rose/40"
@@ -58,7 +52,6 @@ export function SiteFooter() {
             <Mail size={18} className="text-rose-deep" />
             {siteConfig.email}
           </a>
-
           <div className="mt-6 flex items-center gap-3">
             {socials.map(({ label, href, path }) => (
               <a
@@ -67,12 +60,7 @@ export function SiteFooter() {
                 aria-label={label}
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-card text-rose-deep shadow-sm ring-1 ring-border transition-all hover:-translate-y-0.5 hover:bg-rose-deep hover:text-white"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                  className="h-5 w-5"
-                >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className="h-5 w-5">
                   <path d={path} />
                 </svg>
               </a>
@@ -88,12 +76,12 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-3">
             {navItems.map((item) => (
               <li key={item.href}>
-                <a
+                <Link
                   href={item.href}
                   className="text-base text-foreground/80 transition-colors hover:text-rose-deep"
                 >
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -104,25 +92,22 @@ export function SiteFooter() {
           <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-rose-deep">
             Join Us
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted">
+          <p className="mt-4 text-base leading-relaxed text-foreground/60">
             Have a story of hope? Share how Jesus has worked in your life and
             encourage someone today.
           </p>
-          <a
-            href="#stories"
+          <Link
+            href="/stories/submit"
             className="mt-4 inline-block font-medium text-rose-deep underline-offset-4 hover:underline"
           >
-            Share your testimony →
-          </a>
+            Share your testimony &rarr;
+          </Link>
         </div>
       </Container>
 
       <div className="border-t border-border/70">
-        <Container className="flex flex-col items-center justify-between gap-3 py-6 text-sm text-muted sm:flex-row">
-          <p>
-            © {new Date().getFullYear()} {siteConfig.name}. Made with love and
-            prayer.
-          </p>
+        <Container className="flex flex-col items-center justify-between gap-3 py-6 text-sm text-foreground/50 sm:flex-row">
+          <p>&copy; {new Date().getFullYear()} {siteConfig.name}. Made with love and prayer.</p>
           <p>To God be the glory.</p>
         </Container>
       </div>

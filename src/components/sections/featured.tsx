@@ -7,10 +7,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { Container } from "@/components/ui/container";
 
 type Feature = {
-  id: string;
+  href: string;
   title: string;
   desc: string;
   Icon: LucideIcon;
@@ -20,7 +21,7 @@ type Feature = {
 
 const features: Feature[] = [
   {
-    id: "stories",
+    href: "/stories",
     title: "Stories & Testimonies",
     desc: "Real accounts of how Jesus has changed everyday lives. Be encouraged — and share your own.",
     Icon: HeartHandshake,
@@ -28,7 +29,7 @@ const features: Feature[] = [
     image: "/images/card-stories.jpeg",
   },
   {
-    id: "thoughts",
+    href: "/thoughts",
     title: "Thoughts to Ponder",
     desc: "Short devotionals and gentle encouragement to carry with you through the week.",
     Icon: BookOpen,
@@ -36,7 +37,7 @@ const features: Feature[] = [
     image: "/images/card-thoughts.jpeg",
   },
   {
-    id: "questions",
+    href: "/qa",
     title: "Questions & Answers",
     desc: "Wondering about faith, the Bible, or life? Ask honestly and find Bible-based answers.",
     Icon: HelpCircle,
@@ -44,7 +45,7 @@ const features: Feature[] = [
     image: "/images/card-qa.png",
   },
   {
-    id: "got-jesus",
+    href: "/got-jesus",
     title: "Got Jesus?",
     desc: "Curious what a relationship with Jesus really means? Start here — no pressure, just hope.",
     Icon: Sparkles,
@@ -75,10 +76,10 @@ export function Featured() {
         </div>
 
         <div className="mt-14 grid gap-6 sm:grid-cols-2">
-          {features.map(({ id, title, desc, Icon, cta, image }) => (
-            <article
-              key={id}
-              id={id}
+          {features.map(({ href, title, desc, Icon, cta, image }) => (
+            <Link
+              key={href}
+              href={href}
               className="reveal group scroll-mt-24 overflow-hidden rounded-[1.5rem] border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-rose/30 hover:shadow-xl hover:shadow-rose/5"
             >
               <div className="relative h-48 w-full overflow-hidden">
@@ -106,7 +107,7 @@ export function Featured() {
                   />
                 </span>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       </Container>
