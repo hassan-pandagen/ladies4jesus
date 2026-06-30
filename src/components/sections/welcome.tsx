@@ -1,7 +1,12 @@
 import Image from "next/image";
 import { Container } from "@/components/ui/container";
+import { getSiteSettings } from "@/sanity/queries";
 
-export function Welcome() {
+export async function Welcome() {
+  const settings = await getSiteSettings();
+  const founderPhoto = settings.founderPhotoUrl ?? "/images/founder.jpeg";
+  const founderName = settings.founderName ?? "Toy";
+
   return (
     <section id="about" className="scroll-mt-24 py-20 sm:py-28">
       <Container className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
@@ -30,7 +35,7 @@ export function Welcome() {
           </div>
           <p className="mt-8 font-display text-2xl text-plum">With love,</p>
           <p className="font-display text-3xl font-semibold text-rose-deep">
-            Toy
+            {founderName}
           </p>
           <p className="text-sm text-muted">Founder, Ladies 4 Jesus</p>
         </div>
@@ -43,8 +48,8 @@ export function Welcome() {
           <div className="relative overflow-hidden rounded-[1.75rem] shadow-2xl shadow-rose/15">
             <div className="relative h-[480px] w-full">
               <Image
-                src="/images/founder.jpeg"
-                alt="Founder of Ladies 4 Jesus"
+                src={founderPhoto}
+                alt={`${founderName}, Founder of Ladies 4 Jesus`}
                 fill
                 className="object-cover"
                 sizes="(min-width: 768px) 50vw, 100vw"

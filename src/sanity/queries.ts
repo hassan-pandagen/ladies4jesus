@@ -8,6 +8,10 @@ export async function getSiteSettings() {
         siteName,
         tagline,
         logo,
+        heroImage,
+        founderName,
+        founderPhoto,
+        sectionImages,
         contactEmail,
         socialLinks
       }`,
@@ -15,15 +19,274 @@ export async function getSiteSettings() {
       { next: { revalidate: 60 } }
     );
 
+    // Art-directed banner renditions (2026 best practice): each image is cropped
+    // around its focal point (Sanity hotspot) to a WIDE frame for desktop and a
+    // TALLER frame for mobile, so the subject is never cut off at any viewport.
+    // `full` keeps the whole uncropped graphic for banners that are themselves a
+    // finished design (e.g. with their own title text). All served as WebP q80
+    // straight from Sanity's CDN (≈200–400 KB), the recommended size.
+    const cropUrl = (img: unknown, w: number, h: number) =>
+      img ? urlFor(img).width(w).height(h).fit("crop").auto("format").quality(80).url() : null;
+    const fullUrl = (img: unknown) =>
+      img ? urlFor(img).width(1400).auto("format").quality(80).url() : null;
+    const banner = (img: unknown) =>
+      img
+        ? { mobile: cropUrl(img, 900, 1040), desktop: cropUrl(img, 1600, 720), full: fullUrl(img) }
+        : null;
+
+    const si = settings?.sectionImages ?? {};
+
+    type BannerSet = { mobile: string | null; desktop: string | null; full: string | null };
+
     return {
       ...settings,
       logoUrl: settings?.logo
-        ? urlFor(settings.logo).width(800).height(800).auto("format").url()
+        ? urlFor(settings.logo).width(800).height(800).auto("format").quality(80).url()
         : null,
+      heroImageUrl: settings?.heroImage
+        ? urlFor(settings.heroImage).width(1600).height(900).fit("crop").auto("format").quality(72).url()
+        : null,
+      founderPhotoUrl: settings?.founderPhoto
+        ? urlFor(settings.founderPhoto).width(900).height(1200).fit("crop").auto("format").quality(80).url()
+        : null,
+      founderName: settings?.founderName ?? null,
+      // Simple wide string per section — used by the homepage hero strip + feature cards.
+      sectionImageUrls: {
+        stories: cropUrl(si.stories, 1200, 800),
+        thoughts: cropUrl(si.thoughts, 1200, 800),
+        qa: cropUrl(si.qa, 1200, 800),
+        gotJesus: cropUrl(si.gotJesus, 1200, 800),
+        about: cropUrl(si.about, 1200, 800),
+        contact: cropUrl(si.contact, 1200, 800),
+        cta: cropUrl(si.cta, 1600, 720),
+      } as Record<string, string | null>,
+      // Responsive renditions per section — used by the page hero banners.
+      sectionBanners: {
+        stories: banner(si.stories),
+        thoughts: banner(si.thoughts),
+        qa: banner(si.qa),
+        gotJesus: banner(si.gotJesus),
+        about: banner(si.about),
+        contact: banner(si.contact),
+      } as Record<string, BannerSet | null>,
     };
   } catch (err) {
     // Never let a CMS hiccup crash the build/render — fall back gracefully.
     console.error("Failed to fetch site settings from Sanity:", err);
-    return { logoUrl: null };
+    return {
+      logoUrl: null,
+      heroImageUrl: null,
+      founderPhotoUrl: null,
+      founderName: null,
+      sectionImageUrls: {} as Record<string, string | null>,
+      sectionBanners: {} as Record<
+        string,
+        { mobile: string | null; desktop: string | null; full: string | null } | null
+      >,
+    };
   }
 }
+
+export type Devotional = {
+  _id: string;
+  title: string;
+  slug: string | null;
+  author: string | null;
+  scripture: string | null;
+  excerpt: string;
+  publishedAt: string | null;
+  imageUrl: string | null;
+};
+
+export async function getDevotionals(): Promise<Devotional[]> {
+  try {
+    const rows = await client.fetch(
+      `*[_type == "devotional"] | order(publishedAt desc, _createdAt desc){
+        _id,
+        title,
+        "slug": slug.current,
+        author,
+        scripture,
+        "excerpt": pt::text(body),
+        publishedAt,
+        coverImage
+      }`,
+      {},
+      { next: { revalidate: 60 } }
+    );
+
+    return (rows ?? []).map(
+      (r: { coverImage?: unknown; excerpt?: string } & Omit<Devotional, "imageUrl" | "excerpt">) => ({
+        ...r,
+        excerpt: r.excerpt ?? "",
+        imageUrl: r.coverImage
+          ? urlFor(r.coverImage).width(800).height(600).fit("crop").auto("format").quality(75).url()
+          : null,
+      })
+    );
+  } catch (err) {
+    console.error("Failed to fetch devotionals from Sanity:", err);
+    return [];
+  }
+}
+
+export type Testimony = {
+  _id: string;
+  name: string | null;
+  displayName: string | null;
+  title: string | null;
+  story: string;
+  publishedAt: string | null;
+  imageUrl: string | null;
+};
+
+export async function getTestimonies(): Promise<Testimony[]> {
+  try {
+    const rows = await client.fetch(
+      `*[_type == "testimony" && status == "approved"] | order(submittedAt desc, _createdAt desc){
+        _id,
+        name,
+        displayName,
+        title,
+        story,
+        "publishedAt": submittedAt,
+        photo
+      }`,
+      {},
+      { next: { revalidate: 60 } }
+    );
+
+    return (rows ?? []).map(
+      (r: { photo?: unknown } & Omit<Testimony, "imageUrl">) => ({
+        ...r,
+        imageUrl: r.photo
+          ? urlFor(r.photo).width(600).height(600).fit("crop").auto("format").quality(78).url()
+          : null,
+      })
+    );
+  } catch (err) {
+    console.error("Failed to fetch testimonies from Sanity:", err);
+    return [];
+  }
+}
+
+export type QA = {
+  _id: string;
+  question: string;
+  answer: string;
+  category: string | null;
+  answeredBy: string | null;
+  publishedAt: string | null;
+  featured: boolean;
+};
+
+export async function getQA(): Promise<QA[]> {
+  try {
+    // Only show answered questions. Submitted-but-unanswered ones stay in the
+    // Studio for the admin to answer; they appear publicly once an answer exists.
+    const rows = await client.fetch(
+      `*[_type == "qa" && defined(answer) && length(pt::text(answer)) > 0] | order(featured desc, publishedAt desc, _createdAt desc){
+        _id,
+        question,
+        "answer": pt::text(answer),
+        category,
+        answeredBy,
+        publishedAt,
+        featured
+      }`,
+      {},
+      { next: { revalidate: 60 } }
+    );
+
+    return (rows ?? []).map((r: Partial<QA>) => ({
+      _id: r._id ?? "",
+      question: r.question ?? "",
+      answer: r.answer ?? "",
+      category: r.category ?? null,
+      answeredBy: r.answeredBy ?? null,
+      publishedAt: r.publishedAt ?? null,
+      featured: r.featured ?? false,
+    }));
+  } catch (err) {
+    console.error("Failed to fetch Q&A from Sanity:", err);
+    return [];
+  }
+}
+
+export type TestimonyDetail = {
+  _id: string;
+  name: string;
+  title: string | null;
+  story: string;
+  videoUrl: string | null;
+  imageUrl: string | null;
+  allowComments: boolean;
+  publishedAt: string | null;
+};
+
+export async function getTestimonyById(id: string): Promise<TestimonyDetail | null> {
+  try {
+    const t = await client.fetch(
+      `*[_type == "testimony" && _id == $id && status == "approved"][0]{
+        _id, name, displayName, title, story, videoUrl, photo, allowComments,
+        "publishedAt": submittedAt
+      }`,
+      { id },
+      { next: { revalidate: 60 } }
+    );
+    if (!t) return null;
+    return {
+      _id: t._id,
+      name: t.displayName || t.name || "Anonymous",
+      title: t.title ?? null,
+      story: t.story ?? "",
+      videoUrl: t.videoUrl ?? null,
+      imageUrl: t.photo ? urlFor(t.photo).width(1200).height(900).fit("crop").auto("format").quality(78).url() : null,
+      allowComments: t.allowComments !== false,
+      publishedAt: t.publishedAt ?? null,
+    };
+  } catch (err) {
+    console.error("Failed to fetch testimony from Sanity:", err);
+    return null;
+  }
+}
+
+export async function getAllTestimonyIds(): Promise<string[]> {
+  try {
+    return (await client.fetch(`*[_type == "testimony" && status == "approved"]._id`)) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export type CommentItem = {
+  _id: string;
+  name: string;
+  body: string;
+  submittedAt: string | null;
+};
+
+export async function getApprovedComments(postId: string): Promise<CommentItem[]> {
+  try {
+    const rows = await client.fetch(
+      `*[_type == "comment" && post._ref == $postId && status == "approved"] | order(submittedAt asc){
+        _id, name, body, submittedAt
+      }`,
+      { postId },
+      { next: { revalidate: 30 } }
+    );
+    return rows ?? [];
+  } catch (err) {
+    console.error("Failed to fetch comments from Sanity:", err);
+    return [];
+  }
+}
+
+// Human-readable labels for the qa.category values defined in the schema.
+export const QA_CATEGORY_LABELS: Record<string, string> = {
+  faith: "Faith & Salvation",
+  family: "Marriage & Family",
+  prayer: "Prayer",
+  bible: "Bible Study",
+  general: "General",
+};

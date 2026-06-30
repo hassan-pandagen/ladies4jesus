@@ -2,6 +2,7 @@ import { PageHero } from "@/components/ui/page-hero";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 import { Heart, BookOpen, Users, Star } from "lucide-react";
+import { getSiteSettings } from "@/sanity/queries";
 
 const steps = [
   {
@@ -26,13 +27,16 @@ const steps = [
   },
 ];
 
-export default function GotJesusPage() {
+export default async function GotJesusPage() {
+  const settings = await getSiteSettings();
   return (
     <>
       <PageHero
+        eyebrow="New here?"
         title="Got Jesus?"
         subtitle="Curious about faith? Not sure if God is real? You are in the right place."
-        image="/images/card-gotjesus.png"
+        image={settings.sectionImageUrls?.gotJesus ?? "/images/banner-gotjesus.png"}
+        banner={settings.sectionBanners?.gotJesus}
       />
 
       <Container className="py-16 sm:py-20">

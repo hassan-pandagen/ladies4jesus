@@ -14,8 +14,10 @@ export const qa = defineType({
       validation: (R) => R.required(),
     }),
     defineField({ name: "askedBy", title: "Asked By (optional)", type: "string" }),
+    defineField({ name: "email", title: "Asker Email (private)", type: "string" }),
     defineField({ name: "answeredBy", title: "Answered By", type: "string" }),
     defineField({ name: "publishedAt", title: "Published At", type: "datetime" }),
+    defineField({ name: "submittedAt", title: "Submitted At", type: "datetime" }),
     defineField({
       name: "category",
       title: "Category",

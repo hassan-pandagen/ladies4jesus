@@ -9,6 +9,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
+import { getSiteSettings } from "@/sanity/queries";
 
 type Feature = {
   href: string;
@@ -17,6 +18,7 @@ type Feature = {
   Icon: LucideIcon;
   cta: string;
   image: string;
+  imageKey: string;
 };
 
 const features: Feature[] = [
@@ -27,6 +29,7 @@ const features: Feature[] = [
     Icon: HeartHandshake,
     cta: "Read & share stories",
     image: "/images/card-stories.jpeg",
+    imageKey: "stories",
   },
   {
     href: "/thoughts",
@@ -35,6 +38,7 @@ const features: Feature[] = [
     Icon: BookOpen,
     cta: "Explore devotionals",
     image: "/images/card-thoughts.jpeg",
+    imageKey: "thoughts",
   },
   {
     href: "/qa",
@@ -43,6 +47,7 @@ const features: Feature[] = [
     Icon: HelpCircle,
     cta: "Browse Q&A",
     image: "/images/card-qa.png",
+    imageKey: "qa",
   },
   {
     href: "/got-jesus",
@@ -51,10 +56,14 @@ const features: Feature[] = [
     Icon: Sparkles,
     cta: "Start here",
     image: "/images/card-gotjesus.png",
+    imageKey: "gotJesus",
   },
 ];
 
-export function Featured() {
+export async function Featured() {
+  const settings = await getSiteSettings();
+  const banners = settings.sectionImageUrls ?? {};
+
   return (
     <section className="relative py-20 sm:py-24">
       <div
@@ -76,7 +85,7 @@ export function Featured() {
         </div>
 
         <div className="mt-14 grid gap-6 sm:grid-cols-2">
-          {features.map(({ href, title, desc, Icon, cta, image }) => (
+          {features.map(({ href, title, desc, Icon, cta, image, imageKey }) => (
             <Link
               key={href}
               href={href}
@@ -84,7 +93,7 @@ export function Featured() {
             >
               <div className="relative h-48 w-full overflow-hidden">
                 <Image
-                  src={image}
+                  src={banners[imageKey] ?? image}
                   alt={title}
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-105"

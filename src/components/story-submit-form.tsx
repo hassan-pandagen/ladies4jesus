@@ -1,0 +1,322 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { ImagePlus, Loader2, CheckCircle2, X } from "lucide-react";
+
+const MAX_DIMENSION = 1600; // px, longest side
+const JPEG_QUALITY = 0.82;
+
+/**
+ * Downscale + re-encode an image in the browser so a heavy multi-MB phone photo
+ * becomes a lightweight, web-sized JPEG before it ever leaves the device.
+ * Falls back to the original file if anything goes wrong.
+ */
+async function compressImage(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    let { width, height } = bitmap;
+    if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
+      const scale = MAX_DIMENSION / Math.max(width, height);
+      width = Math.round(width * scale);
+      height = Math.round(height * scale);
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close?.();
+
+    const blob: Blob | null = await new Promise((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY)
+    );
+    if (!blob || blob.size >= file.size) return file; // keep original if no gain
+    const newName = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+    return new File([blob], newName, { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
+function formatBytes(b: number): string {
+  if (b < 1024) return `${b} B`;
+  if (b < 1024 * 1024) return `${(b / 1024).toFixed(0)} KB`;
+  return `${(b / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+type Status = "idle" | "compressing" | "submitting" | "success" | "error";
+
+export function StorySubmitForm() {
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [anonymous, setAnonymous] = useState(false);
+  const [allowComments, setAllowComments] = useState(true);
+  const [photo, setPhoto] = useState<{ file: File; previewUrl: string; originalSize: number } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setStatus("compressing");
+    const originalSize = file.size;
+    const compressed = await compressImage(file);
+    setPhoto({ file: compressed, previewUrl: URL.createObjectURL(compressed), originalSize });
+    setStatus("idle");
+  }
+
+  function clearPhoto() {
+    if (photo) URL.revokeObjectURL(photo.previewUrl);
+    setPhoto(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setStatus("submitting");
+
+    const formEl = e.currentTarget;
+    const data = new FormData(formEl);
+    data.set("anonymous", anonymous ? "true" : "false");
+    data.set("allowComments", allowComments ? "true" : "false");
+    if (photo) data.set("photo", photo.file);
+    else data.delete("photo");
+
+    try {
+      const res = await fetch("/api/stories/submit", { method: "POST", body: data });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setError(json.error || "Something went wrong. Please try again.");
+        setStatus("error");
+        return;
+      }
+      setStatus("success");
+      formEl.reset();
+      clearPhoto();
+      setAnonymous(false);
+      setAllowComments(true);
+    } catch {
+      setError("Network error. Please check your connection and try again.");
+      setStatus("error");
+    }
+  }
+
+  if (status === "success") {
+    return (
+      <div className="rounded-2xl border border-blush bg-blush-tint p-10 text-center">
+        <CheckCircle2 className="mx-auto mb-4 text-rose" size={48} />
+        <h3 className="text-2xl font-semibold text-plum" style={{ fontFamily: "var(--font-heading)" }}>
+          Thank you for sharing!
+        </h3>
+        <p className="mx-auto mt-3 max-w-md text-foreground/75 leading-relaxed">
+          Your story has been received and will be reviewed before publishing. You will hear back within a few days.
+        </p>
+        <button
+          type="button"
+          onClick={() => setStatus("idle")}
+          className="mt-6 rounded-full border border-rose px-6 py-2.5 text-sm font-semibold text-rose-deep transition-colors hover:bg-rose hover:text-white"
+        >
+          Submit another story
+        </button>
+      </div>
+    );
+  }
+
+  const busy = status === "submitting" || status === "compressing";
+
+  return (
+    <div className="rounded-2xl border border-border bg-card p-8 shadow-sm">
+      <form className="space-y-6" onSubmit={handleSubmit}>
+        {/* Honeypot (hidden from people, catches bots) */}
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="absolute left-[-9999px] h-0 w-0 opacity-0"
+        />
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-plum">
+              Your Name <span className="text-foreground/40">(optional)</span>
+            </label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              disabled={anonymous}
+              placeholder={anonymous ? "Posting anonymously" : "Jane"}
+              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20 disabled:opacity-50"
+            />
+          </div>
+          <div>
+            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-plum">
+              Email <span className="text-foreground/40">(private, never published)</span>
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="jane@example.com"
+              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
+            />
+          </div>
+        </div>
+
+        <label className="flex items-center gap-2.5 text-sm text-foreground/70">
+          <input
+            type="checkbox"
+            checked={anonymous}
+            onChange={(e) => setAnonymous(e.target.checked)}
+            className="h-4 w-4 rounded border-border accent-rose"
+          />
+          Post my story anonymously
+        </label>
+
+        <div>
+          <label htmlFor="title" className="mb-1.5 block text-sm font-medium text-plum">
+            Story Title
+          </label>
+          <input
+            id="title"
+            name="title"
+            type="text"
+            placeholder="e.g. How God restored my marriage"
+            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="story" className="mb-1.5 block text-sm font-medium text-plum">
+            Your Story <span className="text-rose">*</span>
+          </label>
+          <textarea
+            id="story"
+            name="story"
+            rows={10}
+            required
+            placeholder="Share what God has done in your life. Be as honest and detailed as you feel comfortable with..."
+            className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
+          />
+          <p className="mt-1.5 text-xs text-foreground/50">
+            Write from the heart — no perfect grammar required.
+          </p>
+        </div>
+
+        <div>
+          <label htmlFor="videoUrl" className="mb-1.5 block text-sm font-medium text-plum">
+            Video Link <span className="text-foreground/40">(optional)</span>
+          </label>
+          <input
+            id="videoUrl"
+            name="videoUrl"
+            type="url"
+            placeholder="https://youtube.com/..."
+            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
+          />
+          <p className="mt-1.5 text-xs text-foreground/50">
+            Prefer a video testimony? Paste a YouTube or Vimeo link. All videos are reviewed before publishing.
+          </p>
+        </div>
+
+        {/* Photo upload with auto-optimization */}
+        <div>
+          <span className="mb-1.5 block text-sm font-medium text-plum">
+            Photo <span className="text-foreground/40">(optional)</span>
+          </span>
+          {photo ? (
+            <div className="flex items-center gap-4 rounded-xl border border-border bg-background p-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo.previewUrl} alt="Preview" className="h-16 w-16 rounded-lg object-cover" />
+              <div className="flex-1 text-sm">
+                <p className="font-medium text-plum">Ready to upload</p>
+                <p className="text-xs text-foreground/60">
+                  Optimized {formatBytes(photo.originalSize)} → {formatBytes(photo.file.size)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={clearPhoto}
+                className="rounded-full p-1.5 text-foreground/50 hover:bg-blush-soft hover:text-rose"
+                aria-label="Remove photo"
+              >
+                <X size={18} />
+              </button>
+            </div>
+          ) : (
+            <label
+              htmlFor="photo"
+              className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-background px-4 py-6 text-sm text-foreground/60 transition-colors hover:border-rose/40 hover:text-rose-deep"
+            >
+              {status === "compressing" ? (
+                <>
+                  <Loader2 size={18} className="animate-spin" /> Optimizing image...
+                </>
+              ) : (
+                <>
+                  <ImagePlus size={18} /> Add a photo
+                </>
+              )}
+            </label>
+          )}
+          <input
+            ref={fileInputRef}
+            id="photo"
+            name="photo"
+            type="file"
+            accept="image/*"
+            onChange={handleFile}
+            className="hidden"
+          />
+        </div>
+
+        <label className="flex items-center gap-2.5 text-sm text-foreground/70">
+          <input
+            type="checkbox"
+            checked={allowComments}
+            onChange={(e) => setAllowComments(e.target.checked)}
+            className="h-4 w-4 rounded border-border accent-rose"
+          />
+          Allow readers to leave encouraging comments on my story
+        </label>
+
+        <div className="flex items-start gap-3">
+          <input
+            id="consent"
+            name="consent"
+            type="checkbox"
+            required
+            className="mt-1 h-4 w-4 rounded border-border accent-rose"
+          />
+          <label htmlFor="consent" className="text-sm leading-relaxed text-foreground/70">
+            I give Ladies 4 Jesus permission to publish my story on the website. I understand it will be
+            reviewed before publishing and I can request removal at any time.
+          </label>
+        </div>
+
+        {error && (
+          <p className="rounded-xl border border-rose/30 bg-rose/5 px-4 py-3 text-sm text-rose-deep">{error}</p>
+        )}
+
+        <button
+          type="submit"
+          disabled={busy}
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-rose py-4 text-base font-semibold text-white shadow-sm transition-all hover:bg-rose-deep hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {status === "submitting" ? (
+            <>
+              <Loader2 size={18} className="animate-spin" /> Submitting...
+            </>
+          ) : (
+            "Submit My Story"
+          )}
+        </button>
+      </form>
+    </div>
+  );
+}

@@ -11,10 +11,23 @@ export const testimony = defineType({
     defineField({ name: "title", title: "Story Title", type: "string" }),
     defineField({ name: "story", title: "Story", type: "text", validation: (R) => R.required() }),
     defineField({
+      name: "videoUrl",
+      title: "Video Link",
+      type: "url",
+      description: "Optional YouTube/Vimeo link. All videos are reviewed before publishing.",
+    }),
+    defineField({
       name: "photo",
       title: "Photo",
       type: "image",
       options: { hotspot: true },
+    }),
+    defineField({
+      name: "allowComments",
+      title: "Allow Comments",
+      type: "boolean",
+      description: "Author can turn comments off for this story.",
+      initialValue: true,
     }),
     defineField({
       name: "status",

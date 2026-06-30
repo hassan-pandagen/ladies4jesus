@@ -4,7 +4,8 @@ export const siteConfig = {
     "A community where ladies can encourage one another by sharing their testimonies.",
   description:
     "Ladies 4 Jesus is a welcoming community where women share their testimonies, find daily encouragement, read devotionals, ask faith questions, and grow closer to Jesus together.",
-  email: "question@ladies4jesus.com",
+  email: "admin@ladies4jesus.com",
+  reportEmail: "reportpost@ladies4jesus.com",
   url: "https://ladies4jesus.com",
 } as const;
 

@@ -7,6 +7,7 @@ import { devotional } from "./src/sanity/schemas/devotional";
 import { testimony } from "./src/sanity/schemas/testimony";
 import { qa } from "./src/sanity/schemas/qa";
 import { comment } from "./src/sanity/schemas/comment";
+import { message } from "./src/sanity/schemas/message";
 import { page } from "./src/sanity/schemas/page";
 
 export default defineConfig({
@@ -41,6 +42,9 @@ export default defineConfig({
             S.listItem()
               .title("Comments")
               .child(S.documentTypeList("comment").title("Comments")),
+            S.listItem()
+              .title("Contact Messages")
+              .child(S.documentTypeList("message").title("Contact Messages")),
             S.divider(),
             S.listItem()
               .title("Pages")
@@ -50,6 +54,6 @@ export default defineConfig({
     visionTool({ defaultApiVersion: "2024-01-01" }),
   ],
   schema: {
-    types: [siteSettings, devotional, testimony, qa, comment, page],
+    types: [siteSettings, devotional, testimony, qa, comment, message, page],
   },
 });

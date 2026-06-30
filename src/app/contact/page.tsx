@@ -1,13 +1,19 @@
+import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { Container } from "@/components/ui/container";
+import { ContactForm } from "@/components/contact-form";
+import { getSiteSettings } from "@/sanity/queries";
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await getSiteSettings();
   return (
     <>
       <PageHero
+        eyebrow="We're here for you"
         title="Get in Touch"
         subtitle="Have a question, a prayer request, or just want to say hello? We would love to hear from you."
-        image="/images/botanical.jpeg"
+        image={settings.sectionImageUrls?.contact ?? "/images/banner-contact.png"}
+        banner={settings.sectionBanners?.contact}
       />
 
       <Container className="py-16 sm:py-20">
@@ -24,90 +30,37 @@ export default function ContactPage() {
 
             <div className="mt-8 space-y-4">
               <div className="rounded-xl border border-border bg-card p-5">
-                <p className="text-sm font-semibold text-plum">Email us</p>
-                <a href="mailto:question@ladies4jesus.com" className="mt-1 text-rose-deep hover:underline">
-                  question@ladies4jesus.com
+                <p className="text-sm font-semibold text-plum">Questions &amp; comments</p>
+                <a href="mailto:admin@ladies4jesus.com" className="mt-1 text-rose-deep hover:underline">
+                  admin@ladies4jesus.com
                 </a>
+                <p className="mt-1 text-sm text-foreground/70">For general questions, prayer requests, and comments.</p>
+              </div>
+              <div className="rounded-xl border border-border bg-card p-5">
+                <p className="text-sm font-semibold text-plum">Report a post or comment</p>
+                <a href="mailto:reportpost@ladies4jesus.com" className="mt-1 text-rose-deep hover:underline">
+                  reportpost@ladies4jesus.com
+                </a>
+                <p className="mt-1 text-sm text-foreground/70">To report a story or comment to the administrator.</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-5">
                 <p className="text-sm font-semibold text-plum">Response time</p>
-                <p className="mt-1 text-sm text-foreground/70">We aim to reply within 2&ndash;3 business days.</p>
+                <p className="mt-1 text-sm text-foreground/70">Messages will be answered at the earliest convenience.</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-5">
                 <p className="text-sm font-semibold text-plum">Submit a story</p>
                 <p className="mt-1 text-sm text-foreground/70">
                   Want to share your testimony?{" "}
-                  <a href="/stories/submit" className="text-rose-deep hover:underline">
+                  <Link href="/stories/submit" className="text-rose-deep hover:underline">
                     Click here to submit
-                  </a>
+                  </Link>
                 </p>
               </div>
             </div>
           </div>
 
           {/* Contact form */}
-          <div className="rounded-2xl border border-border bg-card p-8 shadow-sm">
-            <h3 className="mb-6 text-xl font-semibold text-plum" style={{ fontFamily: "var(--font-heading)" }}>
-              Send a message
-            </h3>
-            <form className="space-y-5">
-              <div>
-                <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-plum">
-                  Your Name
-                </label>
-                <input
-                  id="name"
-                  type="text"
-                  placeholder="Jane Smith"
-                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
-                />
-              </div>
-              <div>
-                <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-plum">
-                  Email Address
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  placeholder="jane@example.com"
-                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
-                />
-              </div>
-              <div>
-                <label htmlFor="subject" className="mb-1.5 block text-sm font-medium text-plum">
-                  Subject
-                </label>
-                <select
-                  id="subject"
-                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
-                >
-                  <option value="">Select a subject</option>
-                  <option>General message</option>
-                  <option>Prayer request</option>
-                  <option>Faith question</option>
-                  <option>Submit a testimony</option>
-                  <option>Something else</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="message" className="mb-1.5 block text-sm font-medium text-plum">
-                  Message
-                </label>
-                <textarea
-                  id="message"
-                  rows={5}
-                  placeholder="Type your message here..."
-                  className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
-                />
-              </div>
-              <button
-                type="submit"
-                className="w-full rounded-full bg-rose py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-rose-deep hover:shadow-md"
-              >
-                Send Message
-              </button>
-            </form>
-          </div>
+          <ContactForm />
 
         </div>
       </Container>

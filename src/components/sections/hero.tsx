@@ -2,16 +2,20 @@ import { Sparkles } from "lucide-react";
 import Image from "next/image";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/lib/site";
+import { getSiteSettings } from "@/sanity/queries";
 
 const pills = ["Devotionals", "Testimonies", "Honest Q&A", "A place to belong"];
 
-export function Hero() {
+export async function Hero() {
+  const settings = await getSiteSettings();
+  const heroImage = settings.heroImageUrl ?? "/images/hero-home.png";
+
   return (
     <section id="top" className="relative overflow-hidden">
       {/* Full-bleed hero image */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <Image
-          src="/images/hero.jpeg"
+          src={heroImage}
           alt=""
           fill
           className="object-cover object-center"
@@ -56,9 +60,9 @@ export function Hero() {
         {/* Community photo preview strip */}
         <div className="animate-fade-in delay-5 mt-10 grid w-full max-w-2xl grid-cols-3 gap-3">
           {[
-            { src: "/images/card-stories.jpeg", alt: "Stories" },
-            { src: "/images/card-thoughts.jpeg", alt: "Devotionals" },
-            { src: "/images/card-gotjesus.png", alt: "Got Jesus?" },
+            { src: settings.sectionImageUrls?.stories ?? "/images/card-stories.jpeg", alt: "Stories" },
+            { src: settings.sectionImageUrls?.thoughts ?? "/images/card-thoughts.jpeg", alt: "Devotionals" },
+            { src: settings.sectionImageUrls?.gotJesus ?? "/images/card-gotjesus.png", alt: "Got Jesus?" },
           ].map(({ src, alt }) => (
             <div key={src} className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-md">
               <Image src={src} alt={alt} fill className="object-cover" sizes="(min-width: 640px) 220px, 33vw" />

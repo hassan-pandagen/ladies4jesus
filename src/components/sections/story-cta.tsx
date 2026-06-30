@@ -2,15 +2,19 @@ import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
+import { getSiteSettings } from "@/sanity/queries";
 
-export function StoryCta() {
+export async function StoryCta() {
+  const settings = await getSiteSettings();
+  const ctaImage = settings.sectionImageUrls?.cta ?? "/images/cta-texture.jpeg";
+
   return (
     <section className="py-20 sm:py-24">
       <Container>
         <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-plum via-rose-deep to-rose px-7 py-16 text-center shadow-xl sm:px-12 sm:py-20">
           <div aria-hidden className="pointer-events-none absolute inset-0">
             <Image
-              src="/images/cta-texture.jpeg"
+              src={ctaImage}
               alt=""
               fill
               className="object-cover opacity-20 mix-blend-overlay"
