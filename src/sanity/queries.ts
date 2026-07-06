@@ -50,6 +50,14 @@ export async function getSiteSettings() {
         ? urlFor(settings.founderPhoto).width(900).height(1200).fit("crop").auto("format").quality(80).url()
         : null,
       founderName: settings?.founderName ?? null,
+      aboutStory: Array.isArray(settings?.aboutStory)
+        ? (settings.aboutStory as string[]).filter((p) => p && p.trim().length > 0)
+        : [],
+      gotJesusSteps: Array.isArray(settings?.gotJesusSteps)
+        ? (settings.gotJesusSteps as { title?: string; body?: string }[])
+            .filter((s) => s && (s.title || s.body))
+            .map((s) => ({ title: s.title ?? "", body: s.body ?? "" }))
+        : [],
       // Simple wide string per section — used by the homepage hero strip + feature cards.
       sectionImageUrls: {
         stories: cropUrl(si.stories, 1200, 800),
@@ -78,6 +86,8 @@ export async function getSiteSettings() {
       heroImageUrl: null,
       founderPhotoUrl: null,
       founderName: null,
+      aboutStory: [] as string[],
+      gotJesusSteps: [] as { title: string; body: string }[],
       sectionImageUrls: {} as Record<string, string | null>,
       sectionBanners: {} as Record<
         string,
@@ -93,9 +103,20 @@ export type Devotional = {
   slug: string | null;
   author: string | null;
   scripture: string | null;
+  category: string | null;
   excerpt: string;
   publishedAt: string | null;
   imageUrl: string | null;
+};
+
+export const DEVOTIONAL_CATEGORY_LABELS: Record<string, string> = {
+  encouragement: "Encouragement",
+  faith: "Faith & Trust",
+  prayer: "Prayer",
+  hope: "Hope",
+  identity: "Identity in Christ",
+  comfort: "Grief & Comfort",
+  general: "General",
 };
 
 export async function getDevotionals(): Promise<Devotional[]> {
@@ -107,6 +128,7 @@ export async function getDevotionals(): Promise<Devotional[]> {
         "slug": slug.current,
         author,
         scripture,
+        category,
         "excerpt": pt::text(body),
         publishedAt,
         coverImage
@@ -126,6 +148,57 @@ export async function getDevotionals(): Promise<Devotional[]> {
     );
   } catch (err) {
     console.error("Failed to fetch devotionals from Sanity:", err);
+    return [];
+  }
+}
+
+export type DevotionalDetail = {
+  title: string;
+  scripture: string | null;
+  author: string | null;
+  publishedAt: string | null;
+  imageUrl: string | null;
+  paragraphs: string[];
+};
+
+export async function getDevotionalBySlug(slug: string): Promise<DevotionalDetail | null> {
+  try {
+    const d = await client.fetch(
+      `*[_type == "devotional" && slug.current == $slug][0]{
+        title, scripture, author, publishedAt, coverImage, body
+      }`,
+      { slug },
+      { next: { revalidate: 60 } }
+    );
+    if (!d) return null;
+    const paragraphs: string[] = Array.isArray(d.body)
+      ? d.body
+          .filter((b: { _type?: string }) => b?._type === "block")
+          .map((b: { children?: { text?: string }[] }) =>
+            (b.children ?? []).map((c) => c.text ?? "").join("")
+          )
+          .filter((t: string) => t.trim().length > 0)
+      : [];
+    return {
+      title: d.title ?? "",
+      scripture: d.scripture ?? null,
+      author: d.author ?? null,
+      publishedAt: d.publishedAt ?? null,
+      imageUrl: d.coverImage
+        ? urlFor(d.coverImage).width(1200).height(675).fit("crop").auto("format").quality(78).url()
+        : null,
+      paragraphs,
+    };
+  } catch (err) {
+    console.error("Failed to fetch devotional from Sanity:", err);
+    return null;
+  }
+}
+
+export async function getAllDevotionalSlugs(): Promise<string[]> {
+  try {
+    return (await client.fetch(`*[_type == "devotional" && defined(slug.current)].slug.current`)) ?? [];
+  } catch {
     return [];
   }
 }
@@ -265,6 +338,45 @@ export type CommentItem = {
   body: string;
   submittedAt: string | null;
 };
+
+export type SitePage = {
+  title: string;
+  heading: string | null;
+  subheading: string | null;
+  imageUrl: string | null;
+  paragraphs: string[];
+};
+
+export async function getPageBySlug(slug: string): Promise<SitePage | null> {
+  try {
+    const p = await client.fetch(
+      `*[_type == "page" && slug.current == $slug][0]{ title, heading, subheading, coverImage, body }`,
+      { slug },
+      { next: { revalidate: 60 } }
+    );
+    if (!p) return null;
+    const paragraphs: string[] = Array.isArray(p.body)
+      ? p.body
+          .filter((b: { _type?: string }) => b?._type === "block")
+          .map((b: { children?: { text?: string }[] }) =>
+            (b.children ?? []).map((c) => c.text ?? "").join("")
+          )
+          .filter((t: string) => t.trim().length > 0)
+      : [];
+    return {
+      title: p.title ?? "",
+      heading: p.heading ?? null,
+      subheading: p.subheading ?? null,
+      imageUrl: p.coverImage
+        ? urlFor(p.coverImage).width(1600).height(720).fit("crop").auto("format").quality(80).url()
+        : null,
+      paragraphs,
+    };
+  } catch (err) {
+    console.error("Failed to fetch page from Sanity:", err);
+    return null;
+  }
+}
 
 export async function getApprovedComments(postId: string): Promise<CommentItem[]> {
   try {

@@ -19,6 +19,7 @@ export const navItems: NavItem[] = [
   { label: "Stories", href: "/stories", description: "Real testimonies of God's work in everyday lives." },
   { label: "Devotionals", href: "/thoughts", description: "Short devotionals and encouragement for your day." },
   { label: "Q&A", href: "/qa", description: "Honest, Bible-based answers to faith questions." },
+  { label: "Paint & Praise", href: "/paint-praise", description: "Worship through creativity — art and praise." },
   { label: "Got Jesus?", href: "/got-jesus", description: "Curious about a relationship with Jesus? Start here." },
   { label: "About", href: "/about", description: "Our heart, faith, and story." },
   { label: "Contact", href: "/contact", description: "We'd love to hear from you." },

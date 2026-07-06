@@ -43,7 +43,12 @@ export function StoriesBrowser({ items }: { items: StoryItem[] }) {
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {items.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border bg-card/50 py-16 text-center">
+          <p className="text-lg font-medium text-plum">No stories have been shared yet.</p>
+          <p className="mt-2 text-foreground/60">Be the first to share what God has done in your life.</p>
+        </div>
+      ) : filtered.length === 0 ? (
         <p className="py-12 text-center text-foreground/60">No stories match your search.</p>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

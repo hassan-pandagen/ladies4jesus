@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MessageCircle, Search, ChevronDown } from "lucide-react";
+import { MessageCircle, Search, ChevronDown, List } from "lucide-react";
 
 export type QAItem = {
   _id: string;
@@ -35,6 +35,22 @@ export function QABrowser({ items }: { items: QAItem[] }) {
       return matchesCat && matchesQuery;
     });
   }, [items, query, active]);
+
+  function openQuestion(id: string) {
+    setOpenId(id);
+    requestAnimationFrame(() => {
+      document.getElementById(`qa-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-border bg-card/50 py-16 text-center">
+        <p className="text-lg font-medium text-plum">No questions have been answered yet.</p>
+        <p className="mt-2 text-foreground/60">Have something on your heart? Ask below and it may be answered here.</p>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -72,6 +88,36 @@ export function QABrowser({ items }: { items: QAItem[] }) {
         ))}
       </div>
 
+      {/* Table of contents / index for archived Q&A */}
+      {filtered.length > 0 && (
+        <div className="mx-auto mb-10 max-w-3xl rounded-2xl border border-border bg-blush-tint/40 p-6">
+          <h2
+            className="mb-4 flex items-center gap-2 text-lg font-semibold text-plum"
+            style={{ fontFamily: "var(--font-heading)" }}
+          >
+            <List size={18} className="text-rose" /> Table of Contents
+          </h2>
+          <ol className="space-y-2.5">
+            {filtered.map((item) => (
+              <li key={item._id} className="border-b border-border/50 pb-2.5 last:border-0 last:pb-0">
+                <button
+                  type="button"
+                  onClick={() => openQuestion(item._id)}
+                  className="text-left text-sm text-plum transition-colors hover:text-rose-deep hover:underline"
+                >
+                  {item.category && (
+                    <span className="mr-2 text-xs font-medium uppercase tracking-wide text-rose/70">
+                      {item.category}
+                    </span>
+                  )}
+                  {item.question}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
       {/* Results */}
       <div className="mx-auto max-w-3xl space-y-4">
         {filtered.length === 0 && (
@@ -83,7 +129,7 @@ export function QABrowser({ items }: { items: QAItem[] }) {
         {filtered.map((item) => {
           const open = openId === item._id;
           return (
-            <div key={item._id} className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+            <div key={item._id} id={`qa-${item._id}`} className="scroll-mt-24 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
               <button
                 type="button"
                 onClick={() => setOpenId(open ? null : item._id)}

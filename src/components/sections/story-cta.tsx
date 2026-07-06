@@ -31,7 +31,7 @@ export async function StoryCta() {
             <p className="mt-5 text-lg leading-relaxed text-white/85">
               Somewhere, a woman needs to hear exactly what God has carried you
               through. Share your testimony and become an encouragement to a
-              sister you may never meet.
+              sister.
             </p>
             <Link
               href="/stories/submit"

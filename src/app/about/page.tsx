@@ -10,6 +10,17 @@ export default async function AboutPage() {
   const founderPhoto = settings.founderPhotoUrl ?? "/images/founder.jpeg";
   const founderName = settings.founderName ?? "Toy";
 
+  // Editable in the Studio (Site Settings → Our Story). Falls back to default copy
+  // until Toy replaces it with the accurate story.
+  const storyParagraphs: string[] =
+    settings.aboutStory && settings.aboutStory.length > 0
+      ? settings.aboutStory
+      : [
+          `Ladies 4 Jesus was founded by ${founderName}, a woman of faith who knew firsthand how powerful it can be when women share their stories honestly — the struggles, the breakthroughs, and everything in between.`,
+          `After years of seeing women carry their burdens alone, ${founderName} felt called to create a space where no woman would feel like she had to have it all together to belong. A place built on grace, truth, and real community.`,
+          `Today, Ladies 4 Jesus is a growing online ministry where women from all walks of life come to read devotionals, submit testimonies, ask hard faith questions, and most importantly — meet Jesus.`,
+        ];
+
   return (
     <>
       <PageHero
@@ -21,43 +32,36 @@ export default async function AboutPage() {
       />
 
       <Container className="py-16 sm:py-20">
-        <div className="mx-auto grid max-w-5xl gap-12 lg:grid-cols-2 lg:items-center">
-          {/* Founder image */}
-          <div className="relative aspect-[3/4] w-full max-w-sm mx-auto overflow-hidden rounded-3xl shadow-xl">
-            <Image
-              src={founderPhoto}
-              alt={`${founderName}, Founder of Ladies 4 Jesus`}
-              fill
-              className="object-cover"
-              sizes="(min-width: 1024px) 50vw, 100vw"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-plum/60 via-plum/10 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-6">
-              <blockquote className="font-display text-lg italic text-white leading-snug">
-                &ldquo;I can do all things through Christ who strengthens me.&rdquo;
-              </blockquote>
-              <p className="mt-1 text-sm text-white/70">&mdash; Philippians 4:13</p>
+        <div className="mx-auto max-w-3xl text-center">
+          <span className="text-sm font-semibold uppercase tracking-widest text-rose">Our Story</span>
+          <h2 className="mt-3 text-3xl font-semibold text-plum" style={{ fontFamily: "var(--font-heading)" }}>
+            It started with a prayer and a passion
+          </h2>
+          <div className="mt-6 space-y-4 text-left text-foreground/75 leading-relaxed">
+            {storyParagraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
+
+          {/* Small founder credit — this page is about the ministry, not one person */}
+          <div className="mt-10 flex items-center justify-center gap-4">
+            <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full shadow-md ring-2 ring-blush">
+              <Image
+                src={founderPhoto}
+                alt={`${founderName}, Founder of Ladies 4 Jesus`}
+                fill
+                className="object-cover"
+                sizes="64px"
+              />
+            </span>
+            <div className="text-left">
+              <p className="font-display text-xl text-rose-deep">{founderName}</p>
+              <p className="text-sm text-muted">Founder, Ladies 4 Jesus</p>
             </div>
           </div>
 
-          {/* Story */}
-          <div>
-            <span className="text-sm font-semibold uppercase tracking-widest text-rose">Our Story</span>
-            <h2 className="mt-3 text-3xl font-semibold text-plum" style={{ fontFamily: "var(--font-heading)" }}>
-              It started with a prayer and a passion
-            </h2>
-            <div className="mt-5 space-y-4 text-foreground/75 leading-relaxed">
-              <p>
-                Ladies 4 Jesus was founded by {founderName}, a woman of faith who knew firsthand how powerful it can be when women share their stories honestly — the struggles, the breakthroughs, and everything in between.
-              </p>
-              <p>
-                After years of seeing women carry their burdens alone, {founderName} felt called to create a space where no woman would feel like she had to have it all together to belong. A place built on grace, truth, and real community.
-              </p>
-              <p>
-                Today, Ladies 4 Jesus is a growing online ministry where women from all walks of life come to read devotionals, submit testimonies, ask hard faith questions, and most importantly — meet Jesus.
-              </p>
-            </div>
-            <Button href="/stories" size="lg" className="mt-8">
+          <div className="mt-8">
+            <Button href="/stories" size="lg">
               Read Our Stories
             </Button>
           </div>

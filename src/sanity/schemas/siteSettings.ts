@@ -26,6 +26,29 @@ export const siteSettings = defineType({
       type: "string",
     }),
     defineField({
+      name: "aboutStory",
+      title: "About Page — Our Story",
+      type: "array",
+      of: [{ type: "text", rows: 4 }],
+      description: "Each item is one paragraph shown in the 'Our Story' section on the About page.",
+    }),
+    defineField({
+      name: "gotJesusSteps",
+      title: "Got Jesus? — Steps / Boxes",
+      type: "array",
+      of: [
+        {
+          type: "object",
+          fields: [
+            { name: "title", title: "Title", type: "string" },
+            { name: "body", title: "Text", type: "text", rows: 4 },
+          ],
+          preview: { select: { title: "title", subtitle: "body" } },
+        },
+      ],
+      description: "Add, edit, remove, or reorder the boxes shown on the Got Jesus? page.",
+    }),
+    defineField({
       name: "founderPhoto",
       title: "Founder Photo",
       type: "image",

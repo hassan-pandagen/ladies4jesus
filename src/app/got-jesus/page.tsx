@@ -1,14 +1,14 @@
 import { PageHero } from "@/components/ui/page-hero";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
-import { Heart, BookOpen, Users, Star } from "lucide-react";
+import { Heart, BookOpen, Users, Star, Sparkles } from "lucide-react";
 import { getSiteSettings } from "@/sanity/queries";
 
-const steps = [
+const defaultSteps = [
   {
     icon: Heart,
     title: "God loves you",
-    body: "No matter what you have done or where you have been — God loves you completely and unconditionally. \"For God so loved the world that He gave His one and only Son...\" — John 3:16",
+    body: "No matter what you have done or where you have been — God loves you completely and unconditionally. \"For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.\" — John 3:16",
   },
   {
     icon: Star,
@@ -18,7 +18,7 @@ const steps = [
   {
     icon: BookOpen,
     title: "Jesus is the bridge",
-    body: "Jesus came, lived a perfect life, died on the cross, and rose again — to pay for our sin and bridge the gap between us and God. \"I am the way, the truth, and the life.\" — John 14:6",
+    body: "Jesus came, lived a perfect life, died on the cross, and rose again — to pay for our sin and bridge the gap between us and God. \"Jesus saith unto him, I am the way, the truth, and the life: no man cometh unto the Father, but by me.\" — John 14:6",
   },
   {
     icon: Users,
@@ -29,6 +29,15 @@ const steps = [
 
 export default async function GotJesusPage() {
   const settings = await getSiteSettings();
+
+  // Toy can add / edit / reorder these boxes in the Studio (Site Settings →
+  // Got Jesus? Steps). Until she does, the built-in steps are shown.
+  const cmsSteps: { title: string; body: string }[] = settings.gotJesusSteps ?? [];
+  const steps =
+    cmsSteps.length > 0
+      ? cmsSteps.map((s) => ({ icon: Sparkles, title: s.title, body: s.body }))
+      : defaultSteps;
+
   return (
     <>
       <PageHero
@@ -51,7 +60,7 @@ export default async function GotJesusPage() {
 
         <div className="mx-auto mt-14 grid max-w-3xl gap-6 sm:grid-cols-2">
           {steps.map(({ icon: Icon, title, body }, i) => (
-            <div key={title} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-6 shadow-sm">
+            <div key={i} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-6 shadow-sm">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blush-soft text-rose">
                   <Icon size={20} />

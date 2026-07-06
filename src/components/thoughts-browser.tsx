@@ -2,16 +2,21 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { BookOpen, Search, CalendarDays } from "lucide-react";
 
 export type ThoughtItem = {
   _id: string;
+  slug: string | null;
   title: string;
   scripture: string | null;
+  category: string | null;
   excerpt: string;
   date: string | null; // ISO
   imageUrl: string | null;
 };
+
+const ALL = "All";
 
 function formatDate(iso: string | null): string {
   if (!iso) return "";
@@ -22,48 +27,85 @@ function formatDate(iso: string | null): string {
 
 export function ThoughtsBrowser({ items }: { items: ThoughtItem[] }) {
   const [query, setQuery] = useState("");
+  const [active, setActive] = useState(ALL);
+
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    items.forEach((i) => i.category && set.add(i.category));
+    return [ALL, ...Array.from(set).sort()];
+  }, [items]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (i) =>
+    return items.filter((i) => {
+      const matchesCat = active === ALL || i.category === active;
+      const matchesQuery =
+        !q ||
         i.title.toLowerCase().includes(q) ||
         i.excerpt.toLowerCase().includes(q) ||
         (i.scripture ?? "").toLowerCase().includes(q) ||
-        formatDate(i.date).toLowerCase().includes(q)
-    );
-  }, [items, query]);
+        (i.category ?? "").toLowerCase().includes(q) ||
+        formatDate(i.date).toLowerCase().includes(q);
+      return matchesCat && matchesQuery;
+    });
+  }, [items, query, active]);
 
   return (
     <div>
       {/* Search */}
-      <div className="mx-auto mb-12 max-w-xl">
+      <div className="mx-auto mb-8 max-w-xl">
         <div className="relative">
           <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-foreground/40" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by title, date, or scripture..."
+            placeholder="Search by title, topic, date, or scripture..."
             aria-label="Search devotionals"
             className="w-full rounded-full border border-border bg-card py-3 pl-12 pr-4 text-sm text-foreground placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
           />
         </div>
       </div>
 
+      {/* Topic / Category filter */}
+      {categories.length > 1 && (
+        <div className="mb-12 flex flex-wrap justify-center gap-2">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setActive(cat)}
+              aria-pressed={active === cat}
+              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
+                active === cat
+                  ? "border-rose bg-rose text-white"
+                  : "border-border bg-card text-foreground/70 hover:border-rose/40 hover:text-rose-deep"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="grid gap-12 lg:grid-cols-[1fr_280px] lg:gap-16">
         {/* Cards */}
         <div>
-          {filtered.length === 0 ? (
+          {items.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border bg-card/50 py-16 text-center">
+              <p className="text-lg font-medium text-plum">No devotionals have been posted yet.</p>
+              <p className="mt-2 text-foreground/60">Fresh encouragement is on the way — check back soon.</p>
+            </div>
+          ) : filtered.length === 0 ? (
             <p className="py-12 text-center text-foreground/60">
               No devotionals match your search.
             </p>
           ) : (
             <div className="grid gap-8 sm:grid-cols-2">
               {filtered.map((d) => (
-                <article
+                <Link
                   key={d._id}
+                  href={d.slug ? `/thoughts/${d.slug}` : "#"}
                   className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
                 >
                   {d.imageUrl && (
@@ -98,8 +140,11 @@ export function ThoughtsBrowser({ items }: { items: ThoughtItem[] }) {
                     <p className="flex-1 text-sm leading-relaxed text-foreground/70">
                       {d.excerpt.length > 160 ? `${d.excerpt.slice(0, 160)}…` : d.excerpt}
                     </p>
+                    <span className="mt-4 text-sm font-medium text-rose-deep group-hover:underline">
+                      Read the full devotion →
+                    </span>
                   </div>
-                </article>
+                </Link>
               ))}
             </div>
           )}

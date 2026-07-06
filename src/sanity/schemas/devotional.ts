@@ -24,6 +24,22 @@ export const devotional = defineType({
     defineField({ name: "scripture", title: "Scripture Reference", type: "string" }),
     defineField({ name: "scriptureText", title: "Scripture Text", type: "text" }),
     defineField({
+      name: "category",
+      title: "Topic / Category",
+      type: "string",
+      options: {
+        list: [
+          { title: "Encouragement", value: "encouragement" },
+          { title: "Faith & Trust", value: "faith" },
+          { title: "Prayer", value: "prayer" },
+          { title: "Hope", value: "hope" },
+          { title: "Identity in Christ", value: "identity" },
+          { title: "Grief & Comfort", value: "comfort" },
+          { title: "General", value: "general" },
+        ],
+      },
+    }),
+    defineField({
       name: "tags",
       title: "Tags",
       type: "array",

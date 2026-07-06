@@ -4,28 +4,18 @@ import { Button } from "@/components/ui/button";
 import { StoriesBrowser, type StoryItem } from "@/components/stories-browser";
 import { getTestimonies, getSiteSettings } from "@/sanity/queries";
 
-// Fallback content if the CMS is empty or unreachable, so the page always renders.
-const fallbackStories: StoryItem[] = [
-  { _id: "f1", name: "Sarah M.", title: "God Restored My Marriage", excerpt: "After years of pain and distance, I never thought we'd make it. But God had other plans...", imageUrl: null },
-  { _id: "f2", name: "Anonymous", title: "From Addiction to Freedom", excerpt: "I was trapped for so long. The night I cried out to Jesus changed everything for me...", imageUrl: null },
-  { _id: "f3", name: "Diane T.", title: "He Carried Me Through Grief", excerpt: "Losing my mother felt like losing my world. Through those dark months, His presence was real...", imageUrl: null },
-];
-
 export const revalidate = 60;
 
 export default async function StoriesPage() {
   const [rows, settings] = await Promise.all([getTestimonies(), getSiteSettings()]);
 
-  const stories: StoryItem[] =
-    rows.length > 0
-      ? rows.map((r) => ({
-          _id: r._id,
-          name: r.displayName || r.name || "Anonymous",
-          title: r.title,
-          excerpt: r.story,
-          imageUrl: r.imageUrl,
-        }))
-      : fallbackStories;
+  const stories: StoryItem[] = rows.map((r) => ({
+    _id: r._id,
+    name: r.displayName || r.name || "Anonymous",
+    title: r.title,
+    excerpt: r.story,
+    imageUrl: r.imageUrl,
+  }));
 
   return (
     <>
