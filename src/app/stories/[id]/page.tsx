@@ -35,6 +35,17 @@ function toEmbedUrl(url: string): string | null {
   return null;
 }
 
+// A directly-uploaded video file (from the submit form) rather than a
+// YouTube/Vimeo link — play it natively instead of trying to embed it.
+function isDirectVideoFile(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return /\.(mp4|mov|webm|m4v)$/i.test(u.pathname) || u.hostname.includes("blob.vercel-storage.com");
+  } catch {
+    return false;
+  }
+}
+
 function formatDate(iso: string | null): string {
   if (!iso) return "";
   const d = new Date(iso);
@@ -49,7 +60,8 @@ export default async function StoryDetailPage({ params }: { params: Promise<{ id
   if (!story) notFound();
 
   const comments = await getApprovedComments(id);
-  const embedUrl = story.videoUrl ? toEmbedUrl(story.videoUrl) : null;
+  const directVideo = story.videoUrl && isDirectVideoFile(story.videoUrl) ? story.videoUrl : null;
+  const embedUrl = story.videoUrl && !directVideo ? toEmbedUrl(story.videoUrl) : null;
 
   return (
     <Container className="py-12 sm:py-16">
@@ -74,6 +86,12 @@ export default async function StoryDetailPage({ params }: { params: Promise<{ id
           {story.imageUrl && (
             <div className="relative mb-8 aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-md">
               <Image src={story.imageUrl} alt={story.title || "Testimony"} fill className="object-cover" sizes="(min-width: 768px) 768px, 100vw" />
+            </div>
+          )}
+
+          {directVideo && (
+            <div className="mb-8 aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-md">
+              <video src={directVideo} controls playsInline className="h-full w-full" />
             </div>
           )}
 

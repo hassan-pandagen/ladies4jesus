@@ -345,12 +345,13 @@ export type SitePage = {
   subheading: string | null;
   imageUrl: string | null;
   paragraphs: string[];
+  gallery: { imageUrl: string; caption: string | null }[];
 };
 
 export async function getPageBySlug(slug: string): Promise<SitePage | null> {
   try {
     const p = await client.fetch(
-      `*[_type == "page" && slug.current == $slug][0]{ title, heading, subheading, coverImage, body }`,
+      `*[_type == "page" && slug.current == $slug][0]{ title, heading, subheading, coverImage, body, gallery }`,
       { slug },
       { next: { revalidate: 60 } }
     );
@@ -363,6 +364,12 @@ export async function getPageBySlug(slug: string): Promise<SitePage | null> {
           )
           .filter((t: string) => t.trim().length > 0)
       : [];
+    const gallery = Array.isArray(p.gallery)
+      ? p.gallery.map((g: { caption?: string }) => ({
+          imageUrl: urlFor(g).width(800).height(800).fit("crop").auto("format").quality(78).url(),
+          caption: g.caption ?? null,
+        }))
+      : [];
     return {
       title: p.title ?? "",
       heading: p.heading ?? null,
@@ -371,6 +378,7 @@ export async function getPageBySlug(slug: string): Promise<SitePage | null> {
         ? urlFor(p.coverImage).width(1600).height(720).fit("crop").auto("format").quality(80).url()
         : null,
       paragraphs,
+      gallery,
     };
   } catch (err) {
     console.error("Failed to fetch page from Sanity:", err);

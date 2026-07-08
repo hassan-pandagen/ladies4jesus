@@ -21,6 +21,22 @@ export const page = defineType({
       type: "array",
       of: [{ type: "block" }],
     }),
+    defineField({
+      name: "gallery",
+      title: "Photo Gallery",
+      type: "array",
+      description: "Photos from classes, events, and paintings — shown at the bottom of the page. Add, reorder, or remove anytime.",
+      of: [
+        {
+          type: "image",
+          options: { hotspot: true },
+          fields: [
+            { name: "caption", title: "Caption", type: "string" },
+          ],
+        },
+      ],
+      options: { layout: "grid" },
+    }),
   ],
   preview: {
     select: { title: "title", subtitle: "slug.current", media: "coverImage" },

@@ -1,10 +1,33 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ImagePlus, Loader2, CheckCircle2, X } from "lucide-react";
+import { upload } from "@vercel/blob/client";
+import { ImagePlus, Loader2, CheckCircle2, X, Video, FilmIcon } from "lucide-react";
 
 const MAX_DIMENSION = 1600; // px, longest side
 const JPEG_QUALITY = 0.82;
+
+const MAX_VIDEO_BYTES = 120 * 1024 * 1024; // 120 MB — keep in sync with the upload API route
+const MAX_VIDEO_SECONDS = 3 * 60; // 3 minutes — plenty for a testimony clip
+const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm", "video/x-m4v"];
+
+/** Reads a video file's duration in the browser without uploading anything. */
+function getVideoDuration(file: File): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const videoEl = document.createElement("video");
+    videoEl.preload = "metadata";
+    videoEl.onloadedmetadata = () => {
+      URL.revokeObjectURL(url);
+      resolve(videoEl.duration);
+    };
+    videoEl.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Could not read video."));
+    };
+    videoEl.src = url;
+  });
+}
 
 /**
  * Downscale + re-encode an image in the browser so a heavy multi-MB phone photo
@@ -47,6 +70,7 @@ function formatBytes(b: number): string {
 }
 
 type Status = "idle" | "compressing" | "submitting" | "success" | "error";
+type VideoStatus = "idle" | "checking" | "uploading" | "done" | "error";
 
 export function StorySubmitForm() {
   const [status, setStatus] = useState<Status>("idle");
@@ -55,6 +79,68 @@ export function StorySubmitForm() {
   const [allowComments, setAllowComments] = useState(true);
   const [photo, setPhoto] = useState<{ file: File; previewUrl: string; originalSize: number } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [videoStatus, setVideoStatus] = useState<VideoStatus>("idle");
+  const [videoError, setVideoError] = useState<string | null>(null);
+  const [videoProgress, setVideoProgress] = useState(0);
+  const [videoFileName, setVideoFileName] = useState<string | null>(null);
+  const [videoBlobUrl, setVideoBlobUrl] = useState<string | null>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
+
+  async function handleVideoFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setVideoError(null);
+    setVideoBlobUrl(null);
+
+    if (!ALLOWED_VIDEO_TYPES.includes(file.type)) {
+      setVideoError("Please choose an MP4, MOV, or WebM video.");
+      setVideoStatus("error");
+      return;
+    }
+    if (file.size > MAX_VIDEO_BYTES) {
+      setVideoError(`That video is too large (${formatBytes(file.size)}). Please keep it under ${formatBytes(MAX_VIDEO_BYTES)}.`);
+      setVideoStatus("error");
+      return;
+    }
+
+    setVideoStatus("checking");
+    try {
+      const duration = await getVideoDuration(file);
+      if (duration > MAX_VIDEO_SECONDS) {
+        setVideoError(`That video is too long (${Math.round(duration / 60)} min). Please keep it under ${MAX_VIDEO_SECONDS / 60} minutes.`);
+        setVideoStatus("error");
+        return;
+      }
+    } catch {
+      // If duration can't be read, still allow the upload — the size cap already protects us.
+    }
+
+    setVideoStatus("uploading");
+    setVideoProgress(0);
+    setVideoFileName(file.name);
+    try {
+      const blob = await upload(file.name, file, {
+        access: "public",
+        handleUploadUrl: "/api/videos/upload",
+        onUploadProgress: ({ percentage }) => setVideoProgress(percentage),
+      });
+      setVideoBlobUrl(blob.url);
+      setVideoStatus("done");
+    } catch {
+      setVideoError("Video upload failed. Please check your connection and try again.");
+      setVideoStatus("error");
+    }
+  }
+
+  function clearVideo() {
+    setVideoBlobUrl(null);
+    setVideoFileName(null);
+    setVideoStatus("idle");
+    setVideoError(null);
+    setVideoProgress(0);
+    if (videoInputRef.current) videoInputRef.current.value = "";
+  }
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -78,12 +164,20 @@ export function StorySubmitForm() {
     setError(null);
     setStatus("submitting");
 
+    if (videoStatus === "uploading" || videoStatus === "checking") {
+      setError("Please wait for your video to finish uploading before submitting.");
+      setStatus("error");
+      return;
+    }
+
     const formEl = e.currentTarget;
     const data = new FormData(formEl);
     data.set("anonymous", anonymous ? "true" : "false");
     data.set("allowComments", allowComments ? "true" : "false");
     if (photo) data.set("photo", photo.file);
     else data.delete("photo");
+    // An uploaded video file takes priority over a pasted link.
+    if (videoBlobUrl) data.set("videoUrl", videoBlobUrl);
 
     try {
       const res = await fetch("/api/stories/submit", { method: "POST", body: data });
@@ -96,6 +190,7 @@ export function StorySubmitForm() {
       setStatus("success");
       formEl.reset();
       clearPhoto();
+      clearVideo();
       setAnonymous(false);
       setAllowComments(true);
     } catch {
@@ -125,7 +220,11 @@ export function StorySubmitForm() {
     );
   }
 
-  const busy = status === "submitting" || status === "compressing";
+  const busy =
+    status === "submitting" ||
+    status === "compressing" ||
+    videoStatus === "uploading" ||
+    videoStatus === "checking";
 
   return (
     <div className="rounded-2xl border border-border bg-card p-8 shadow-sm">
@@ -208,20 +307,81 @@ export function StorySubmitForm() {
           </p>
         </div>
 
+        {/* Video upload — a real file, straight from a phone (no YouTube account needed) */}
         <div>
-          <label htmlFor="videoUrl" className="mb-1.5 block text-sm font-medium text-plum">
-            Video Link <span className="text-foreground/40">(optional)</span>
-          </label>
+          <span className="mb-1.5 block text-sm font-medium text-plum">
+            Video Testimony <span className="text-foreground/40">(optional)</span>
+          </span>
+
+          {videoStatus === "idle" || videoStatus === "error" ? (
+            <label
+              htmlFor="videoFile"
+              className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-background px-4 py-6 text-sm text-foreground/60 transition-colors hover:border-rose/40 hover:text-rose-deep"
+            >
+              <Video size={18} /> Upload a video from your phone or computer
+            </label>
+          ) : (
+            <div className="flex items-center gap-4 rounded-xl border border-border bg-background p-3">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-blush-soft text-rose">
+                <FilmIcon size={20} />
+              </span>
+              <div className="min-w-0 flex-1 text-sm">
+                <p className="truncate font-medium text-plum">{videoFileName}</p>
+                {videoStatus === "checking" && <p className="text-xs text-foreground/60">Checking video…</p>}
+                {videoStatus === "uploading" && (
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-border">
+                    <div
+                      className="h-full rounded-full bg-rose transition-all"
+                      style={{ width: `${Math.max(4, videoProgress)}%` }}
+                    />
+                  </div>
+                )}
+                {videoStatus === "done" && (
+                  <p className="flex items-center gap-1 text-xs text-foreground/60">
+                    <CheckCircle2 size={13} className="text-rose" /> Ready to upload with your story
+                  </p>
+                )}
+              </div>
+              {videoStatus !== "uploading" && videoStatus !== "checking" && (
+                <button
+                  type="button"
+                  onClick={clearVideo}
+                  className="rounded-full p-1.5 text-foreground/50 hover:bg-blush-soft hover:text-rose"
+                  aria-label="Remove video"
+                >
+                  <X size={18} />
+                </button>
+              )}
+            </div>
+          )}
           <input
-            id="videoUrl"
-            name="videoUrl"
-            type="url"
-            placeholder="https://youtube.com/..."
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
+            ref={videoInputRef}
+            id="videoFile"
+            type="file"
+            accept="video/mp4,video/quicktime,video/webm,video/x-m4v"
+            onChange={handleVideoFile}
+            className="hidden"
           />
+          {videoError && <p className="mt-1.5 text-xs text-rose-deep">{videoError}</p>}
           <p className="mt-1.5 text-xs text-foreground/50">
-            Prefer a video testimony? Paste a YouTube or Vimeo link. All videos are reviewed before publishing.
+            Up to {Math.round(MAX_VIDEO_BYTES / (1024 * 1024))} MB and {MAX_VIDEO_SECONDS / 60} minutes. All videos are
+            reviewed before publishing.
           </p>
+
+          {!videoBlobUrl && (
+            <div className="mt-3">
+              <label htmlFor="videoUrl" className="mb-1.5 block text-xs font-medium text-foreground/60">
+                Or paste a YouTube / Vimeo link instead
+              </label>
+              <input
+                id="videoUrl"
+                name="videoUrl"
+                type="url"
+                placeholder="https://youtube.com/..."
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
+              />
+            </div>
+          )}
         </div>
 
         {/* Photo upload with auto-optimization */}

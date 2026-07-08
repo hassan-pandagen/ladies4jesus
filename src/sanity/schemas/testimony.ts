@@ -14,7 +14,7 @@ export const testimony = defineType({
       name: "videoUrl",
       title: "Video Link",
       type: "url",
-      description: "Optional YouTube/Vimeo link. All videos are reviewed before publishing.",
+      description: "A video file uploaded from the submitter's phone, or a YouTube/Vimeo link. All videos are reviewed before publishing.",
     }),
     defineField({
       name: "photo",

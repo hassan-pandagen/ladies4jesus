@@ -1,7 +1,8 @@
+import Image from "next/image";
 import { PageHero } from "@/components/ui/page-hero";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
-import { Palette, BookOpen, Users, MapPin } from "lucide-react";
+import { Palette, BookOpen, Users, MapPin, Images } from "lucide-react";
 import { getPageBySlug } from "@/sanity/queries";
 
 export const revalidate = 60;
@@ -81,6 +82,41 @@ export default async function PaintAndPraisePage() {
             Inquire About Hosting
           </Button>
         </div>
+
+        {/* Photo gallery — managed entirely in the Studio */}
+        {page && page.gallery.length > 0 && (
+          <div className="mx-auto mt-16 max-w-5xl">
+            <div className="mb-8 text-center">
+              <h2
+                className="flex items-center justify-center gap-2 text-3xl font-semibold text-plum"
+                style={{ fontFamily: "var(--font-heading)" }}
+              >
+                <Images size={26} className="text-rose" /> From Our Classes
+              </h2>
+              <p className="mt-2 text-foreground/70">A peek at past paintings and gatherings</p>
+            </div>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+              {page.gallery.map((g, i) => (
+                <figure key={i} className="overflow-hidden rounded-2xl shadow-sm">
+                  <div className="relative aspect-square w-full">
+                    <Image
+                      src={g.imageUrl}
+                      alt={g.caption || "Paint & Praise photo"}
+                      fill
+                      className="object-cover transition-transform duration-300 hover:scale-105"
+                      sizes="(min-width: 768px) 25vw, 50vw"
+                    />
+                  </div>
+                  {g.caption && (
+                    <figcaption className="bg-card px-3 py-2 text-center text-xs text-foreground/70">
+                      {g.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </div>
+        )}
       </Container>
     </>
   );
