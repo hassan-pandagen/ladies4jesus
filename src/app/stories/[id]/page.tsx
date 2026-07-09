@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/container";
 import { CommentForm } from "@/components/comment-form";
 import { ReportButton } from "@/components/report-button";
 import { getTestimonyById, getApprovedComments, getAllTestimonyIds } from "@/sanity/queries";
+import { isUploadedVideoUrl } from "@/lib/video";
 
 export const revalidate = 60;
 
@@ -35,16 +36,6 @@ function toEmbedUrl(url: string): string | null {
   return null;
 }
 
-// A directly-uploaded video file (from the submit form) rather than a
-// YouTube/Vimeo link — play it natively instead of trying to embed it.
-function isDirectVideoFile(url: string): boolean {
-  try {
-    const u = new URL(url);
-    return /\.(mp4|mov|webm|m4v)$/i.test(u.pathname) || u.hostname.includes("blob.vercel-storage.com");
-  } catch {
-    return false;
-  }
-}
 
 function formatDate(iso: string | null): string {
   if (!iso) return "";
@@ -60,7 +51,7 @@ export default async function StoryDetailPage({ params }: { params: Promise<{ id
   if (!story) notFound();
 
   const comments = await getApprovedComments(id);
-  const directVideo = story.videoUrl && isDirectVideoFile(story.videoUrl) ? story.videoUrl : null;
+  const directVideo = story.videoUrl && isUploadedVideoUrl(story.videoUrl) ? story.videoUrl : null;
   const embedUrl = story.videoUrl && !directVideo ? toEmbedUrl(story.videoUrl) : null;
 
   return (

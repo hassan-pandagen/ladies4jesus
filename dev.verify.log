@@ -6,7 +6,34 @@
 - Local:         http://localhost:3007
 - Network:       http://192.168.0.101:3007
 - Environments: .env.local
-✓ Ready in 1401ms
+✓ Ready in 1131ms
 
 The default export of @sanity/image-url has been deprecated. Use the named export `createImageUrlBuilder` instead.
- GET /stories/submit 200 in 2.2s (next.js: 1217ms, application-code: 1003ms)
+ GET /stories/submit 200 in 1348ms (next.js: 458ms, application-code: 890ms)
+ POST /api/webhooks/testimony-cleanup 200 in 2.4s (next.js: 2.4s, application-code: 37ms)
+ POST /api/webhooks/testimony-cleanup 401 in 16ms (next.js: 6ms, application-code: 11ms)
+ POST /api/webhooks/testimony-cleanup 401 in 15ms (next.js: 4ms, application-code: 11ms)
+ POST /api/webhooks/testimony-cleanup 401 in 18ms (next.js: 6ms, application-code: 12ms)
+ POST /api/webhooks/testimony-cleanup 200 in 28ms (next.js: 9ms, application-code: 19ms)
+ POST /api/webhooks/testimony-cleanup 401 in 22ms (next.js: 7ms, application-code: 15ms)
+ POST /api/webhooks/testimony-cleanup 401 in 37ms (next.js: 13ms, application-code: 24ms)
+ POST /api/webhooks/testimony-cleanup 401 in 40ms (next.js: 17ms, application-code: 23ms)
+Testimony cleanup webhook error: Error: Vercel Blob: No blob credentials found. Pass a `token` option, set `BLOB_READ_WRITE_TOKEN`, or use `oidcToken` (or `VERCEL_OIDC_TOKEN`) with `storeId` or `BLOB_STORE_ID`.
+    at async POST (src\app\api\webhooks\testimony-cleanup\route.ts:60:7)
+  58 |       // while the file may still be live), and return an error so Sanity
+  59 |       // retries the webhook.
+> 60 |       await del(payload.newVideoUrl);
+     |       ^
+  61 |       if (payload._id) {
+  62 |         await writeClient.patch(payload._id).unset(["videoUrl"]).commit();
+  63 |       }
+ POST /api/webhooks/testimony-cleanup 500 in 505ms (next.js: 5ms, application-code: 500ms)
+  Reload env: .env.local
+The default export of @sanity/image-url has been deprecated. Use the named export `createImageUrlBuilder` instead.
+✓ Compiled in 292ms
+The default export of @sanity/image-url has been deprecated. Use the named export `createImageUrlBuilder` instead.
+ GET /stories/submit 200 in 1759ms (next.js: 512ms, application-code: 1247ms)
+ GET /stories/submit 200 in 402ms (next.js: 104ms, application-code: 298ms)
+ GET /stories/submit 200 in 203ms (next.js: 9ms, application-code: 194ms)
+ GET /stories/submit 200 in 203ms (next.js: 64ms, application-code: 139ms)
+ GET /stories/submit 200 in 205ms (next.js: 116ms, application-code: 89ms)
