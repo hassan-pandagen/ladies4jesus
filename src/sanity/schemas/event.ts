@@ -13,6 +13,14 @@ export const event = defineType({
       validation: (R) => R.required(),
     }),
     defineField({
+      name: "slug",
+      title: "Web Address",
+      type: "slug",
+      options: { source: "title", maxLength: 96 },
+      description:
+        "Click Generate to build this from the title — it becomes the event's link, e.g. /paint-praise/spring-blooms. Optional, but it makes for a much nicer link to share.",
+    }),
+    defineField({
       name: "date",
       title: "Date & Time",
       type: "datetime",

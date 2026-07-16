@@ -450,6 +450,9 @@ export async function getPaintPraisePage(): Promise<PaintPraisePage | null> {
 
 export type PaintPraiseEvent = {
   _id: string;
+  /** Route segment for /paint-praise/[slug] — the slug when set, else the _id,
+   *  so events created before the slug field existed still have a page. */
+  route: string;
   title: string;
   date: string | null;
   location: string | null;
@@ -460,43 +463,43 @@ export type PaintPraiseEvent = {
   spotsNote: string | null;
 };
 
-/** Events split by date, plus every event photo for the page gallery.
- *  Splitting happens at request time (not in GROQ) so the 60s cached result
- *  can't pin an event to "upcoming" after its date has passed. */
+const EVENT_FIELDS = `_id, "slug": slug.current, title, date, location, hostGroup,
+  description, coverImage, signupUrl, spotsNote`;
+
+type EventRow = { _id: string; slug?: string; coverImage?: unknown } & Omit<
+  PaintPraiseEvent,
+  "_id" | "route" | "imageUrl"
+>;
+
+const toEvent = (r: EventRow): PaintPraiseEvent => ({
+  _id: r._id,
+  route: r.slug || r._id,
+  title: r.title ?? "",
+  date: r.date ?? null,
+  location: r.location ?? null,
+  hostGroup: r.hostGroup ?? null,
+  description: r.description ?? null,
+  imageUrl: r.coverImage
+    ? urlFor(r.coverImage).width(800).height(600).fit("crop").auto("format").quality(78).url()
+    : null,
+  signupUrl: r.signupUrl ?? null,
+  spotsNote: r.spotsNote ?? null,
+});
+
+/** Events split into upcoming/past. The split happens at request time rather
+ *  than in GROQ so the 60s cached result can't pin an event to "upcoming"
+ *  after its date has passed. */
 export async function getPaintPraiseEvents(): Promise<{
   upcoming: PaintPraiseEvent[];
   past: PaintPraiseEvent[];
-  photos: GalleryItem[];
 }> {
   try {
     const rows = await client.fetch(
-      `*[_type == "event"] | order(date desc){
-        _id, title, date, location, hostGroup, description, coverImage,
-        signupUrl, spotsNote, photos
-      }`,
+      `*[_type == "event"] | order(date desc){ ${EVENT_FIELDS} }`,
       {},
       { next: { revalidate: 60 } }
     );
-
-    const photos: GalleryItem[] = [];
-    const all: PaintPraiseEvent[] = (rows ?? []).map(
-      (r: { coverImage?: unknown; photos?: unknown } & Omit<PaintPraiseEvent, "imageUrl">) => {
-        photos.push(...galleryUrls(r.photos));
-        return {
-          _id: r._id,
-          title: r.title ?? "",
-          date: r.date ?? null,
-          location: r.location ?? null,
-          hostGroup: r.hostGroup ?? null,
-          description: r.description ?? null,
-          imageUrl: r.coverImage
-            ? urlFor(r.coverImage).width(800).height(600).fit("crop").auto("format").quality(78).url()
-            : null,
-          signupUrl: r.signupUrl ?? null,
-          spotsNote: r.spotsNote ?? null,
-        };
-      }
-    );
+    const all: PaintPraiseEvent[] = (rows ?? []).map(toEvent);
 
     const now = Date.now();
     const isUpcoming = (e: PaintPraiseEvent) => e.date != null && new Date(e.date).getTime() >= now;
@@ -504,11 +507,48 @@ export async function getPaintPraiseEvents(): Promise<{
       // Soonest-first reads better for things that haven't happened yet.
       upcoming: all.filter(isUpcoming).reverse(),
       past: all.filter((e) => !isUpcoming(e)),
-      photos,
     };
   } catch (err) {
     console.error("Failed to fetch Paint & Praise events from Sanity:", err);
-    return { upcoming: [], past: [], photos: [] };
+    return { upcoming: [], past: [] };
+  }
+}
+
+export type PaintPraiseEventDetail = PaintPraiseEvent & {
+  bannerUrl: string | null;
+  photos: GalleryItem[];
+};
+
+/** Looks up by slug, falling back to _id so events without a slug still resolve. */
+export async function getPaintPraiseEvent(route: string): Promise<PaintPraiseEventDetail | null> {
+  try {
+    const r = await client.fetch(
+      `*[_type == "event" && (slug.current == $route || _id == $route)][0]{
+        ${EVENT_FIELDS}, photos
+      }`,
+      { route },
+      { next: { revalidate: 60 } }
+    );
+    if (!r) return null;
+    return {
+      ...toEvent(r),
+      bannerUrl: r.coverImage
+        ? urlFor(r.coverImage).width(1600).height(720).fit("crop").auto("format").quality(80).url()
+        : null,
+      photos: galleryUrls(r.photos),
+    };
+  } catch (err) {
+    console.error("Failed to fetch Paint & Praise event from Sanity:", err);
+    return null;
+  }
+}
+
+export async function getAllEventRoutes(): Promise<string[]> {
+  try {
+    const rows = await client.fetch(`*[_type == "event"]{ _id, "slug": slug.current }`);
+    return (rows ?? []).map((r: { _id: string; slug?: string }) => r.slug || r._id);
+  } catch {
+    return [];
   }
 }
 

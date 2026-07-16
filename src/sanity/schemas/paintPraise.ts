@@ -95,7 +95,7 @@ export const paintPraise = defineType({
       title: "Extra Gallery Photos",
       type: "array",
       description:
-        "Photos that aren't tied to a specific event. Photos added to an event appear in the gallery automatically — you don't need to repeat them here.",
+        "General photos for the bottom of the page, not tied to any one event. Photos you add to an event show on that event's own page instead. Leave this empty to hide the gallery.",
       of: [
         {
           type: "image",

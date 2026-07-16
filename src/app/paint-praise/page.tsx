@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
@@ -89,8 +90,11 @@ function EventCard({ event, past }: { event: PaintPraiseEvent; past?: boolean })
   const meta = [event.location, event.hostGroup].filter(Boolean).join(" · ");
 
   return (
+    // `relative` + the stretched link on the title below makes the whole card
+    // clickable without nesting an <a> inside an <a> (invalid HTML) — the
+    // signup button stays separately clickable via z-10.
     <article
-      className={`flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm ${
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-lg ${
         past ? "opacity-90" : ""
       }`}
     >
@@ -116,7 +120,12 @@ function EventCard({ event, past }: { event: PaintPraiseEvent; past?: boolean })
           className="text-xl font-semibold text-plum"
           style={{ fontFamily: "var(--font-heading)" }}
         >
-          {event.title}
+          <Link
+            href={`/paint-praise/${event.route}`}
+            className="after:absolute after:inset-0 group-hover:text-rose-deep"
+          >
+            {event.title}
+          </Link>
         </h3>
         {meta && (
           <p className="flex items-center gap-1.5 text-sm text-foreground/60">
@@ -127,14 +136,19 @@ function EventCard({ event, past }: { event: PaintPraiseEvent; past?: boolean })
         {event.description && (
           <p className="text-sm leading-relaxed text-foreground/75">{event.description}</p>
         )}
-        {!past && (
+        {past ? (
+          <span className="mt-auto pt-3 text-sm font-medium text-rose-deep group-hover:underline">
+            View event &rarr;
+          </span>
+        ) : (
           <div className="mt-auto flex flex-col gap-2 pt-3">
             {event.spotsNote && (
               <span className="text-xs font-semibold text-rose-deep">{event.spotsNote}</span>
             )}
+            {/* z-10 lifts the button above the title's stretched link. */}
             <Button
               href={event.signupUrl || "/contact"}
-              className="w-full justify-center"
+              className="relative z-10 w-full justify-center"
               {...(event.signupUrl
                 ? { target: "_blank", rel: "noopener noreferrer" }
                 : {})}
@@ -154,8 +168,9 @@ export default async function PaintAndPraisePage() {
   const features =
     page && page.features.length > 0 ? page.features : defaultFeatures;
 
-  // Event photos first (newest event first), then any standalone gallery photos.
-  const gallery = [...events.photos, ...(page?.gallery ?? [])];
+  // Standalone photos only — an event's own photos live on its event page, so
+  // they aren't repeated down here.
+  const gallery = page?.gallery ?? [];
 
   return (
     <>
