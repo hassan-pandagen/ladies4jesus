@@ -386,6 +386,132 @@ export async function getPageBySlug(slug: string): Promise<SitePage | null> {
   }
 }
 
+export type GalleryItem = { imageUrl: string; caption: string | null };
+
+export type PaintPraiseFeature = { icon: string; title: string; body: string };
+
+export type PaintPraisePage = {
+  subtitle: string | null;
+  imageUrl: string | null;
+  introHeading: string | null;
+  introBody: string | null;
+  features: PaintPraiseFeature[];
+  locationHeading: string | null;
+  locationBody: string | null;
+  ctaLabel: string | null;
+  galleryHeading: string | null;
+  gallery: GalleryItem[];
+};
+
+const galleryUrls = (arr: unknown): GalleryItem[] =>
+  Array.isArray(arr)
+    ? arr.map((g: { caption?: string }) => ({
+        imageUrl: urlFor(g).width(800).height(800).fit("crop").auto("format").quality(78).url(),
+        caption: g.caption ?? null,
+      }))
+    : [];
+
+/** Page copy for /paint-praise. Returns null when the doc doesn't exist yet, so
+ *  the page falls back to its built-in content. */
+export async function getPaintPraisePage(): Promise<PaintPraisePage | null> {
+  try {
+    const p = await client.fetch(
+      `*[_type == "paintPraise" && _id == "paintPraise"][0]{
+        subtitle, coverImage, introHeading, introBody, features,
+        locationHeading, locationBody, ctaLabel, galleryHeading, gallery
+      }`,
+      {},
+      { next: { revalidate: 60 } }
+    );
+    if (!p) return null;
+    return {
+      subtitle: p.subtitle ?? null,
+      imageUrl: p.coverImage
+        ? urlFor(p.coverImage).width(1600).height(720).fit("crop").auto("format").quality(80).url()
+        : null,
+      introHeading: p.introHeading ?? null,
+      introBody: p.introBody ?? null,
+      features: Array.isArray(p.features)
+        ? (p.features as Partial<PaintPraiseFeature>[])
+            .filter((f) => f && (f.title || f.body))
+            .map((f) => ({ icon: f.icon ?? "palette", title: f.title ?? "", body: f.body ?? "" }))
+        : [],
+      locationHeading: p.locationHeading ?? null,
+      locationBody: p.locationBody ?? null,
+      ctaLabel: p.ctaLabel ?? null,
+      galleryHeading: p.galleryHeading ?? null,
+      gallery: galleryUrls(p.gallery),
+    };
+  } catch (err) {
+    console.error("Failed to fetch Paint & Praise page from Sanity:", err);
+    return null;
+  }
+}
+
+export type PaintPraiseEvent = {
+  _id: string;
+  title: string;
+  date: string | null;
+  location: string | null;
+  hostGroup: string | null;
+  description: string | null;
+  imageUrl: string | null;
+  signupUrl: string | null;
+  spotsNote: string | null;
+};
+
+/** Events split by date, plus every event photo for the page gallery.
+ *  Splitting happens at request time (not in GROQ) so the 60s cached result
+ *  can't pin an event to "upcoming" after its date has passed. */
+export async function getPaintPraiseEvents(): Promise<{
+  upcoming: PaintPraiseEvent[];
+  past: PaintPraiseEvent[];
+  photos: GalleryItem[];
+}> {
+  try {
+    const rows = await client.fetch(
+      `*[_type == "event"] | order(date desc){
+        _id, title, date, location, hostGroup, description, coverImage,
+        signupUrl, spotsNote, photos
+      }`,
+      {},
+      { next: { revalidate: 60 } }
+    );
+
+    const photos: GalleryItem[] = [];
+    const all: PaintPraiseEvent[] = (rows ?? []).map(
+      (r: { coverImage?: unknown; photos?: unknown } & Omit<PaintPraiseEvent, "imageUrl">) => {
+        photos.push(...galleryUrls(r.photos));
+        return {
+          _id: r._id,
+          title: r.title ?? "",
+          date: r.date ?? null,
+          location: r.location ?? null,
+          hostGroup: r.hostGroup ?? null,
+          description: r.description ?? null,
+          imageUrl: r.coverImage
+            ? urlFor(r.coverImage).width(800).height(600).fit("crop").auto("format").quality(78).url()
+            : null,
+          signupUrl: r.signupUrl ?? null,
+          spotsNote: r.spotsNote ?? null,
+        };
+      }
+    );
+
+    const now = Date.now();
+    const isUpcoming = (e: PaintPraiseEvent) => e.date != null && new Date(e.date).getTime() >= now;
+    return {
+      // Soonest-first reads better for things that haven't happened yet.
+      upcoming: all.filter(isUpcoming).reverse(),
+      past: all.filter((e) => !isUpcoming(e)),
+      photos,
+    };
+  } catch (err) {
+    console.error("Failed to fetch Paint & Praise events from Sanity:", err);
+    return { upcoming: [], past: [], photos: [] };
+  }
+}
+
 export async function getApprovedComments(postId: string): Promise<CommentItem[]> {
   try {
     const rows = await client.fetch(
