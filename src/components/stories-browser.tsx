@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Heart, Search } from "lucide-react";
 
 export type StoryItem = {
@@ -53,9 +54,10 @@ export function StoriesBrowser({ items }: { items: StoryItem[] }) {
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((s) => (
-            <article
+            <Link
               key={s._id}
-              className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition-shadow hover:shadow-md"
+              href={`/stories/${s._id}`}
+              className="group flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition-shadow hover:shadow-md"
             >
               <div className="mb-3 flex items-center gap-2">
                 {s.imageUrl ? (
@@ -70,14 +72,17 @@ export function StoriesBrowser({ items }: { items: StoryItem[] }) {
                 <span className="text-sm font-medium text-plum">{s.name}</span>
               </div>
               {s.title && (
-                <h3 className="mb-2 text-lg font-semibold text-plum" style={{ fontFamily: "var(--font-heading)" }}>
+                <h3 className="mb-2 text-lg font-semibold text-plum group-hover:text-rose-deep" style={{ fontFamily: "var(--font-heading)" }}>
                   {s.title}
                 </h3>
               )}
               <p className="flex-1 text-sm leading-relaxed text-foreground/70">
                 {s.excerpt.length > 180 ? `${s.excerpt.slice(0, 180)}…` : s.excerpt}
               </p>
-            </article>
+              <span className="mt-4 text-sm font-medium text-rose-deep group-hover:underline">
+                Read full story →
+              </span>
+            </Link>
           ))}
         </div>
       )}

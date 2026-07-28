@@ -88,14 +88,14 @@ export const paintPraise = defineType({
       name: "galleryHeading",
       title: "Gallery Heading",
       type: "string",
-      description: "e.g. \"From Our Classes\"",
+      description: "e.g. \"Photo Gallery\" or \"From Our Classes\"",
     }),
     defineField({
       name: "gallery",
-      title: "Extra Gallery Photos",
+      title: "Photo Gallery",
       type: "array",
       description:
-        "General photos for the bottom of the page, not tied to any one event. Photos you add to an event show on that event's own page instead. Leave this empty to hide the gallery.",
+        "The photos shown at the bottom of the Paint & Praise page — post about 6–8 here. Add a caption to any photo if you like. Leave this empty to hide the gallery.",
       of: [
         {
           type: "image",

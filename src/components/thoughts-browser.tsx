@@ -105,7 +105,7 @@ export function ThoughtsBrowser({ items }: { items: ThoughtItem[] }) {
               {filtered.map((d) => (
                 <Link
                   key={d._id}
-                  href={d.slug ? `/thoughts/${d.slug}` : "#"}
+                  href={`/thoughts/${d.slug || d._id}`}
                   className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
                 >
                   {d.imageUrl && (

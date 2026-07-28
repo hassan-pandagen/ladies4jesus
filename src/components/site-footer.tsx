@@ -108,7 +108,22 @@ export function SiteFooter() {
       <div className="border-t border-border/70">
         <Container className="flex flex-col items-center justify-between gap-3 py-6 text-sm text-foreground/50 sm:flex-row">
           <p>&copy; {new Date().getFullYear()} {siteConfig.name}. Made with love and prayer.</p>
-          <p>To God be the glory.</p>
+          <div className="flex flex-col items-center gap-1 sm:flex-row sm:gap-4">
+            <p>To God be the glory.</p>
+            {/* External agency credit — nofollow so this site-wide outbound link
+                isn't treated as a link scheme by Google. */}
+            <p>
+              Designed &amp; developed by{" "}
+              <a
+                href="https://pandacodegen.com"
+                target="_blank"
+                rel="nofollow noopener noreferrer"
+                className="font-medium text-foreground/70 underline-offset-4 transition-colors hover:text-rose-deep hover:underline"
+              >
+                PandaCodeGen
+              </a>
+            </p>
+          </div>
         </Container>
       </div>
     </footer>

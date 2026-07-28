@@ -54,9 +54,43 @@ export default async function DevotionalDetailPage({ params }: { params: Promise
             </div>
           )}
 
+          {devotional.scriptureText && (
+            <blockquote className="mb-8 rounded-2xl border-l-4 border-rose bg-blush-tint/50 px-6 py-5 text-lg italic leading-relaxed text-plum">
+              &ldquo;{devotional.scriptureText}&rdquo;
+              {devotional.scripture && (
+                <cite className="mt-2 block text-sm font-semibold not-italic text-rose-deep">
+                  — {devotional.scripture}
+                </cite>
+              )}
+            </blockquote>
+          )}
+
           <div className="space-y-5 text-lg leading-relaxed text-foreground/85">
-            {devotional.paragraphs.length > 0 ? (
-              devotional.paragraphs.map((p, i) => <p key={i}>{p}</p>)
+            {devotional.blocks.length > 0 ? (
+              devotional.blocks.map((b, i) => {
+                if (b.style === "h2" || b.style === "h3" || b.style === "h4") {
+                  return (
+                    <h2
+                      key={i}
+                      className="pt-2 text-2xl font-semibold text-plum"
+                      style={{ fontFamily: "var(--font-heading)" }}
+                    >
+                      {b.text}
+                    </h2>
+                  );
+                }
+                if (b.style === "blockquote") {
+                  return (
+                    <blockquote
+                      key={i}
+                      className="border-l-4 border-rose/50 pl-5 italic text-foreground/75"
+                    >
+                      {b.text}
+                    </blockquote>
+                  );
+                }
+                return <p key={i}>{b.text}</p>;
+              })
             ) : (
               <p className="text-foreground/60">This devotion is being written — check back soon.</p>
             )}
