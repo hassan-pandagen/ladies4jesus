@@ -120,7 +120,9 @@ export function StorySubmitForm() {
     setVideoProgress(0);
     setVideoFileName(file.name);
     try {
-      const blob = await upload(file.name, file, {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+      const pathname = `testimony-videos/${crypto.randomUUID()}-${safeName}`;
+      const blob = await upload(pathname, file, {
         access: "public",
         handleUploadUrl: "/api/videos/upload",
         onUploadProgress: ({ percentage }) => setVideoProgress(percentage),
@@ -201,7 +203,7 @@ export function StorySubmitForm() {
 
   if (status === "success") {
     return (
-      <div className="rounded-2xl border border-blush bg-blush-tint p-10 text-center">
+      <div role="status" aria-live="polite" className="rounded-2xl border border-blush bg-blush-tint p-10 text-center">
         <CheckCircle2 className="mx-auto mb-4 text-rose" size={48} />
         <h3 className="text-2xl font-semibold text-plum" style={{ fontFamily: "var(--font-heading)" }}>
           Thank you for sharing!
@@ -362,7 +364,7 @@ export function StorySubmitForm() {
             onChange={handleVideoFile}
             className="hidden"
           />
-          {videoError && <p className="mt-1.5 text-xs text-rose-deep">{videoError}</p>}
+          {videoError && <p role="alert" className="mt-1.5 text-xs text-rose-deep">{videoError}</p>}
           <p className="mt-1.5 text-xs text-foreground/50">
             Up to {Math.round(MAX_VIDEO_BYTES / (1024 * 1024))} MB and {MAX_VIDEO_SECONDS / 60} minutes. All videos are
             reviewed before publishing.
@@ -460,7 +462,7 @@ export function StorySubmitForm() {
         </div>
 
         {error && (
-          <p className="rounded-xl border border-rose/30 bg-rose/5 px-4 py-3 text-sm text-rose-deep">{error}</p>
+          <p role="alert" className="rounded-xl border border-rose/30 bg-rose/5 px-4 py-3 text-sm text-rose-deep">{error}</p>
         )}
 
         <button

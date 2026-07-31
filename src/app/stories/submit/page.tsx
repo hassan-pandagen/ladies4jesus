@@ -2,6 +2,14 @@ import { PageHero } from "@/components/ui/page-hero";
 import { Container } from "@/components/ui/container";
 import { StorySubmitForm } from "@/components/story-submit-form";
 import { getSiteSettings } from "@/sanity/queries";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta({
+  title: "Share Your Story",
+  description:
+    "Share your testimony with the Ladies 4 Jesus community — your story could be the encouragement another woman needs today. Anonymous option available.",
+  path: "/stories/submit",
+});
 
 export default async function SubmitStoryPage() {
   const settings = await getSiteSettings();

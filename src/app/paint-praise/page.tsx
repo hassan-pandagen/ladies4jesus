@@ -15,8 +15,16 @@ import {
   Images,
 } from "lucide-react";
 import { getPaintPraisePage } from "@/sanity/queries";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
+
+export const metadata = pageMeta({
+  title: "Paint & Praise",
+  description:
+    "Paint & Praise brings ladies groups together to create a painting while sharing a devotional and testimony — a joyful time of worship near Chattanooga, TN.",
+  path: "/paint-praise",
+});
 
 const ICONS = {
   palette: Palette,

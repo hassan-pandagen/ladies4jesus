@@ -1,9 +1,22 @@
 import { NextResponse } from "next/server";
 import { writeClient, hasWriteToken } from "@/sanity/serverClient";
+import {
+  FormValidationError,
+  formText,
+  protectPublicPost,
+} from "@/lib/submission-security";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
+  const blocked = protectPublicPost(req, {
+    key: "reports",
+    limit: 20,
+    windowMs: 60 * 60 * 1000,
+    maxBytes: 16 * 1024,
+  });
+  if (blocked) return blocked;
+
   if (!hasWriteToken()) {
     return NextResponse.json(
       { ok: false, error: "Reporting is not configured yet. Please email reportpost@ladies4jesus.com." },
@@ -23,10 +36,20 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  const targetType = ((form.get("targetType") as string) || "").trim() === "comment" ? "comment" : "story";
-  const storyId = ((form.get("storyId") as string) || "").trim();
-  const targetLabel = ((form.get("targetLabel") as string) || "").trim().slice(0, 200);
-  const reason = ((form.get("reason") as string) || "").trim().slice(0, 2000);
+  let targetTypeRaw: string;
+  let storyId: string;
+  let targetLabel: string;
+  let reason: string;
+  try {
+    targetTypeRaw = formText(form, "targetType", 20, "Target type");
+    storyId = formText(form, "storyId", 200, "Story reference");
+    targetLabel = formText(form, "targetLabel", 200, "Target label");
+    reason = formText(form, "reason", 2000, "Reason");
+  } catch (err) {
+    const error = err instanceof FormValidationError ? err.message : "Invalid form data.";
+    return NextResponse.json({ ok: false, error }, { status: 400 });
+  }
+  const targetType = targetTypeRaw === "comment" ? "comment" : "story";
 
   if (!storyId) {
     return NextResponse.json({ ok: false, error: "Missing reference." }, { status: 400 });

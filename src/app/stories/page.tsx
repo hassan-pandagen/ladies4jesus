@@ -3,8 +3,16 @@ import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 import { StoriesBrowser, type StoryItem } from "@/components/stories-browser";
 import { getTestimonies, getSiteSettings } from "@/sanity/queries";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
+
+export const metadata = pageMeta({
+  title: "Stories & Testimonies",
+  description:
+    "Real testimonies from women of faith — stories of how God has worked in everyday lives. Read, be encouraged, and share your own.",
+  path: "/stories",
+});
 
 export default async function StoriesPage() {
   const [rows, settings] = await Promise.all([getTestimonies(), getSiteSettings()]);

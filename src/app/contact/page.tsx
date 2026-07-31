@@ -3,6 +3,14 @@ import { PageHero } from "@/components/ui/page-hero";
 import { Container } from "@/components/ui/container";
 import { ContactForm } from "@/components/contact-form";
 import { getSiteSettings } from "@/sanity/queries";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta({
+  title: "Contact Us",
+  description:
+    "Have a question, prayer request, or word of encouragement? Reach out to the Ladies 4 Jesus community — we'd love to hear from you.",
+  path: "/contact",
+});
 
 export default async function ContactPage() {
   const settings = await getSiteSettings();

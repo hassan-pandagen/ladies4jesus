@@ -39,7 +39,13 @@ yarn-error.log*
 
 # local verification artifacts
 /screenshots
+/test-results
+/playwright-report
+/blob-report
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright MCP scratch output
+.playwright-mcp/

@@ -3,6 +3,14 @@ import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 import { Heart, BookOpen, Users, Star, Sparkles } from "lucide-react";
 import { getSiteSettings } from "@/sanity/queries";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta({
+  title: "Got Jesus?",
+  description:
+    "Curious about faith or not sure if God is real? Learn what it means to have a relationship with Jesus — and how to say yes to Him today.",
+  path: "/got-jesus",
+});
 
 const defaultSteps = [
   {

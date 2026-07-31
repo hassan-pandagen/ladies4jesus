@@ -5,10 +5,30 @@ import { ArrowLeft, MessageCircle } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { CommentForm } from "@/components/comment-form";
 import { ReportButton } from "@/components/report-button";
+import type { Metadata } from "next";
 import { getTestimonyById, getApprovedComments, getAllTestimonyIds } from "@/sanity/queries";
 import { isUploadedVideoUrl } from "@/lib/video";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const s = await getTestimonyById(id);
+  if (!s) return {};
+  const title = s.title || `A Testimony from ${s.name}`;
+  const desc = (s.story || "").slice(0, 155);
+  return pageMeta({
+    title,
+    description: desc || undefined,
+    path: `/stories/${id}`,
+    image: s.imageUrl ? { url: s.imageUrl, alt: title } : undefined,
+  });
+}
 
 export async function generateStaticParams() {
   const ids = await getAllTestimonyIds();

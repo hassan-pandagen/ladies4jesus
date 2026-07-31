@@ -32,8 +32,8 @@ export function CommentForm({ postId }: { postId: string }) {
 
   if (status === "success") {
     return (
-      <div className="flex items-center gap-3 rounded-xl border border-blush bg-blush-tint p-5 text-sm text-plum">
-        <CheckCircle2 size={20} className="shrink-0 text-rose" />
+      <div role="status" aria-live="polite" className="flex items-center gap-3 rounded-xl border border-blush bg-blush-tint p-5 text-sm text-plum">
+        <CheckCircle2 size={20} aria-hidden="true" className="shrink-0 text-rose" />
         Thank you! Your comment has been submitted and will appear after it&apos;s reviewed.
       </div>
     );
@@ -53,28 +53,20 @@ export function CommentForm({ postId }: { postId: string }) {
         className="absolute left-[-9999px] h-0 w-0 opacity-0"
       />
       <div className="grid gap-4 sm:grid-cols-2">
-        <input
-          name="name"
-          type="text"
-          required
-          placeholder="Your name"
-          className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
-        />
-        <input
-          name="email"
-          type="email"
-          placeholder="Email (private, optional)"
-          className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
-        />
+        <div>
+          <label htmlFor="comment-name" className="mb-1.5 block text-sm font-medium text-plum">Your name</label>
+          <input id="comment-name" name="name" type="text" required maxLength={100} autoComplete="name" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20" />
+        </div>
+        <div>
+          <label htmlFor="comment-email" className="mb-1.5 block text-sm font-medium text-plum">Email <span className="text-foreground/50">(private, optional)</span></label>
+          <input id="comment-email" name="email" type="email" maxLength={254} autoComplete="email" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20" />
+        </div>
       </div>
-      <textarea
-        name="body"
-        rows={4}
-        required
-        placeholder="Share a word of encouragement..."
-        className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
-      />
-      {error && <p className="text-sm text-rose-deep">{error}</p>}
+      <div>
+        <label htmlFor="comment-body" className="mb-1.5 block text-sm font-medium text-plum">Encouraging word</label>
+        <textarea id="comment-body" name="body" rows={4} required maxLength={2000} placeholder="Share a word of encouragement..." aria-describedby="comment-help" className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20" />
+      </div>
+      {error && <p role="alert" className="text-sm text-rose-deep">{error}</p>}
       <button
         type="submit"
         disabled={status === "submitting"}
@@ -88,7 +80,7 @@ export function CommentForm({ postId }: { postId: string }) {
           "Post Comment"
         )}
       </button>
-      <p className="text-xs text-foreground/50">Comments are reviewed before they appear.</p>
+      <p id="comment-help" className="text-xs text-foreground/50">Comments are reviewed before they appear.</p>
     </form>
   );
 }

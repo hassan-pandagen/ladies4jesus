@@ -1,9 +1,23 @@
 import { NextResponse } from "next/server";
 import { writeClient, hasWriteToken } from "@/sanity/serverClient";
+import {
+  FormValidationError,
+  formText,
+  protectPublicPost,
+  validEmail,
+} from "@/lib/submission-security";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
+  const blocked = protectPublicPost(req, {
+    key: "contact",
+    limit: 10,
+    windowMs: 60 * 60 * 1000,
+    maxBytes: 64 * 1024,
+  });
+  if (blocked) return blocked;
+
   if (!hasWriteToken()) {
     return NextResponse.json(
       { ok: false, error: "Messaging is not configured yet. Please email admin@ladies4jesus.com." },
@@ -23,10 +37,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true }); // silently accept + drop
   }
 
-  const name = ((form.get("name") as string) || "").trim();
-  const email = ((form.get("email") as string) || "").trim();
-  const subject = ((form.get("subject") as string) || "").trim();
-  const body = ((form.get("message") as string) || "").trim();
+  let name: string;
+  let email: string;
+  let subject: string;
+  let body: string;
+  try {
+    name = formText(form, "name", 100, "Name");
+    email = formText(form, "email", 254, "Email");
+    subject = formText(form, "subject", 100, "Subject");
+    body = formText(form, "message", 5000, "Message");
+  } catch (err) {
+    const error = err instanceof FormValidationError ? err.message : "Invalid form data.";
+    return NextResponse.json({ ok: false, error }, { status: 400 });
+  }
 
   if (body.length < 5) {
     return NextResponse.json(
@@ -34,7 +57,7 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
-  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+  if (!validEmail(email)) {
     return NextResponse.json({ ok: false, error: "Please enter a valid email address." }, { status: 400 });
   }
 

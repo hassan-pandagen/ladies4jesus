@@ -1,11 +1,30 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { getDevotionalBySlug, getAllDevotionalSlugs } from "@/sanity/queries";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const d = await getDevotionalBySlug(slug);
+  if (!d) return {};
+  const desc = (d.scriptureText || d.blocks[0]?.text || "").slice(0, 155);
+  return pageMeta({
+    title: d.title,
+    description: desc || undefined,
+    path: `/thoughts/${slug}`,
+    image: d.imageUrl ? { url: d.imageUrl, alt: d.title } : undefined,
+  });
+}
 
 export async function generateStaticParams() {
   const slugs = await getAllDevotionalSlugs();

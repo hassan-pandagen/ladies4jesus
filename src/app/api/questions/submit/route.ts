@@ -1,11 +1,25 @@
 import { NextResponse } from "next/server";
 import { writeClient, hasWriteToken } from "@/sanity/serverClient";
+import {
+  FormValidationError,
+  formText,
+  protectPublicPost,
+  validEmail,
+} from "@/lib/submission-security";
 
 export const runtime = "nodejs";
 
 const CATEGORIES = ["faith", "family", "prayer", "bible", "general"];
 
 export async function POST(req: Request) {
+  const blocked = protectPublicPost(req, {
+    key: "questions",
+    limit: 10,
+    windowMs: 60 * 60 * 1000,
+    maxBytes: 32 * 1024,
+  });
+  if (blocked) return blocked;
+
   if (!hasWriteToken()) {
     return NextResponse.json(
       { ok: false, error: "Question submissions are not configured yet. Please email admin@ladies4jesus.com." },
@@ -25,10 +39,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  const question = ((form.get("question") as string) || "").trim();
-  const askedBy = ((form.get("askedBy") as string) || "").trim();
-  const email = ((form.get("email") as string) || "").trim();
-  const categoryRaw = ((form.get("category") as string) || "").trim();
+  let question: string;
+  let askedBy: string;
+  let email: string;
+  let categoryRaw: string;
+  try {
+    question = formText(form, "question", 3000, "Question");
+    askedBy = formText(form, "askedBy", 100, "Name");
+    email = formText(form, "email", 254, "Email");
+    categoryRaw = formText(form, "category", 30, "Category");
+  } catch (err) {
+    const error = err instanceof FormValidationError ? err.message : "Invalid form data.";
+    return NextResponse.json({ ok: false, error }, { status: 400 });
+  }
   const category = CATEGORIES.includes(categoryRaw) ? categoryRaw : undefined;
 
   if (question.length < 10) {
@@ -37,7 +60,7 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
-  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+  if (!validEmail(email)) {
     return NextResponse.json({ ok: false, error: "Please enter a valid email address." }, { status: 400 });
   }
 

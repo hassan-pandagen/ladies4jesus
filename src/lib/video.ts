@@ -6,7 +6,12 @@
 export function isUploadedVideoUrl(url: string): boolean {
   try {
     const u = new URL(url);
-    return /\.(mp4|mov|webm|m4v)$/i.test(u.pathname) || u.hostname.includes("blob.vercel-storage.com");
+    return (
+      u.protocol === "https:" &&
+      u.hostname.endsWith(".public.blob.vercel-storage.com") &&
+      u.pathname.startsWith("/testimony-videos/") &&
+      /\.(mp4|mov|webm|m4v)(?:$|-)/i.test(u.pathname)
+    );
   } catch {
     return false;
   }

@@ -42,7 +42,7 @@ export function SiteFooter() {
         {/* Brand + contact */}
         <div className="md:col-span-5">
           <Logo />
-          <p className="mt-4 max-w-sm text-base leading-relaxed text-foreground/60">
+          <p className="mt-4 max-w-sm text-base leading-relaxed text-foreground/75">
             {siteConfig.tagline}
           </p>
           <a
@@ -92,7 +92,7 @@ export function SiteFooter() {
           <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-rose-deep">
             Join Us
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-foreground/60">
+          <p className="mt-4 text-base leading-relaxed text-foreground/75">
             Have a story of hope? Share how Jesus has worked in your life and
             encourage someone today.
           </p>
@@ -106,7 +106,7 @@ export function SiteFooter() {
       </Container>
 
       <div className="border-t border-border/70">
-        <Container className="flex flex-col items-center justify-between gap-3 py-6 text-sm text-foreground/50 sm:flex-row">
+        <Container className="flex flex-col items-center justify-between gap-3 py-6 text-sm text-foreground/75 sm:flex-row">
           <p>&copy; {new Date().getFullYear()} {siteConfig.name}. Made with love and prayer.</p>
           <div className="flex flex-col items-center gap-1 sm:flex-row sm:gap-4">
             <p>To God be the glory.</p>
@@ -118,7 +118,7 @@ export function SiteFooter() {
                 href="https://pandacodegen.com"
                 target="_blank"
                 rel="nofollow noopener noreferrer"
-                className="font-medium text-foreground/70 underline-offset-4 transition-colors hover:text-rose-deep hover:underline"
+                className="font-medium text-foreground/80 underline-offset-4 transition-colors hover:text-rose-deep hover:underline"
               >
                 PandaCodeGen
               </a>

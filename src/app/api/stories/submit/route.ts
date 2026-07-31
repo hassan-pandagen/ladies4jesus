@@ -1,5 +1,12 @@
 import { NextResponse } from "next/server";
 import { writeClient, hasWriteToken } from "@/sanity/serverClient";
+import {
+  FormValidationError,
+  formText,
+  protectPublicPost,
+  validEmail,
+  validPublicVideoUrl,
+} from "@/lib/submission-security";
 
 export const runtime = "nodejs";
 
@@ -9,6 +16,14 @@ const MAX_IMAGE_BYTES = 8 * 1024 * 1024; // 8 MB
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export async function POST(req: Request) {
+  const blocked = protectPublicPost(req, {
+    key: "stories",
+    limit: 5,
+    windowMs: 60 * 60 * 1000,
+    maxBytes: 10 * 1024 * 1024,
+  });
+  if (blocked) return blocked;
+
   if (!hasWriteToken()) {
     return NextResponse.json(
       { ok: false, error: "Submissions are not configured yet. Please email admin@ladies4jesus.com." },
@@ -28,11 +43,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true }); // silently accept + drop
   }
 
-  const name = ((form.get("name") as string) || "").trim();
-  const email = ((form.get("email") as string) || "").trim();
-  const title = ((form.get("title") as string) || "").trim();
-  const story = ((form.get("story") as string) || "").trim();
-  const videoUrl = ((form.get("videoUrl") as string) || "").trim();
+  let name: string;
+  let email: string;
+  let title: string;
+  let story: string;
+  let videoUrl: string;
+  try {
+    name = formText(form, "name", 100, "Name");
+    email = formText(form, "email", 254, "Email");
+    title = formText(form, "title", 160, "Title");
+    story = formText(form, "story", 15000, "Story");
+    videoUrl = formText(form, "videoUrl", 1000, "Video URL");
+  } catch (err) {
+    const error = err instanceof FormValidationError ? err.message : "Invalid form data.";
+    return NextResponse.json({ ok: false, error }, { status: 400 });
+  }
   const anonymous = form.get("anonymous") === "on" || form.get("anonymous") === "true";
   const consent = form.get("consent") === "on" || form.get("consent") === "true";
   // Author's choice to allow comments — defaults to true unless they opted out.
@@ -51,8 +76,11 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
-  if (videoUrl && !/^https?:\/\//i.test(videoUrl)) {
-    return NextResponse.json({ ok: false, error: "Video link must be a valid URL." }, { status: 400 });
+  if (!validEmail(email)) {
+    return NextResponse.json({ ok: false, error: "Please enter a valid email address." }, { status: 400 });
+  }
+  if (!validPublicVideoUrl(videoUrl)) {
+    return NextResponse.json({ ok: false, error: "Video must be a YouTube, Vimeo, or uploaded testimony video." }, { status: 400 });
   }
 
   try {

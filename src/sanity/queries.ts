@@ -1,20 +1,24 @@
 import { client } from "./client";
 import { urlFor } from "./image";
 
+export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings" && _id == "siteSettings"][0]{
+  siteName,
+  tagline,
+  logo,
+  heroImage,
+  founderName,
+  founderPhoto,
+  aboutStory,
+  gotJesusSteps,
+  sectionImages,
+  contactEmail,
+  socialLinks
+}`;
+
 export async function getSiteSettings() {
   try {
     const settings = await client.fetch(
-      `*[_type == "siteSettings" && _id == "siteSettings"][0]{
-        siteName,
-        tagline,
-        logo,
-        heroImage,
-        founderName,
-        founderPhoto,
-        sectionImages,
-        contactEmail,
-        socialLinks
-      }`,
+      SITE_SETTINGS_QUERY,
       {},
       { next: { revalidate: 60 } }
     );

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+import { protectPublicPost } from "@/lib/submission-security";
 
 export const runtime = "nodejs";
 
@@ -10,15 +11,34 @@ const MAX_VIDEO_BYTES = 120 * 1024 * 1024; // 120 MB
 const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm", "video/x-m4v"];
 
 export async function POST(req: Request) {
-  const body = (await req.json()) as HandleUploadBody;
+  let body: HandleUploadBody;
+  try {
+    body = (await req.json()) as HandleUploadBody;
+  } catch {
+    return NextResponse.json({ error: "Invalid upload request." }, { status: 400 });
+  }
+
+  // Vercel also calls this route after an upload completes. Only rate-limit
+  // browser requests that mint a new upload token, not Vercel's callbacks.
+  if (body.type === "blob.generate-client-token") {
+    const blocked = protectPublicPost(req, {
+      key: "video-upload",
+      limit: 3,
+      windowMs: 60 * 60 * 1000,
+      maxBytes: 64 * 1024,
+    });
+    if (blocked) return blocked;
+  }
 
   try {
     const jsonResponse = await handleUpload({
       body,
       request: req,
       onBeforeGenerateToken: async (pathname, clientPayload) => {
-        void pathname;
         void clientPayload;
+        if (!pathname.startsWith("testimony-videos/")) {
+          throw new Error("Invalid upload path.");
+        }
         return {
           allowedContentTypes: ALLOWED_VIDEO_TYPES,
           maximumSizeInBytes: MAX_VIDEO_BYTES,

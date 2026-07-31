@@ -2,8 +2,16 @@ import { PageHero } from "@/components/ui/page-hero";
 import { Container } from "@/components/ui/container";
 import { ThoughtsBrowser, type ThoughtItem } from "@/components/thoughts-browser";
 import { getDevotionals, DEVOTIONAL_CATEGORY_LABELS } from "@/sanity/queries";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
+
+export const metadata = pageMeta({
+  title: "Devotionals — Thoughts to Ponder",
+  description:
+    "Short daily devotionals and encouragement rooted in scripture, to strengthen your walk with Jesus.",
+  path: "/thoughts",
+});
 
 export default async function ThoughtsPage() {
   const rows = await getDevotionals();

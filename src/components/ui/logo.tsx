@@ -13,8 +13,9 @@ export function Logo({ className, logoUrl }: LogoProps) {
         <Image
           src={logoUrl}
           alt="Ladies 4 Jesus"
-          width={200}
-          height={200}
+          width={112}
+          height={112}
+          sizes="56px"
           className="block h-14 w-14 shrink-0 object-contain"
           priority
         />

@@ -3,8 +3,16 @@ import { Container } from "@/components/ui/container";
 import { QABrowser, type QAItem } from "@/components/qa-browser";
 import { QuestionForm } from "@/components/question-form";
 import { getQA, getSiteSettings, QA_CATEGORY_LABELS } from "@/sanity/queries";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
+
+export const metadata = pageMeta({
+  title: "Questions & Answers",
+  description:
+    "Honest, Bible-based answers to real questions about faith, salvation, prayer, marriage, and life with Jesus.",
+  path: "/qa",
+});
 
 export default async function QAPage() {
   const [rows, settings] = await Promise.all([getQA(), getSiteSettings()]);

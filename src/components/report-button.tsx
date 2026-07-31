@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Flag, Loader2, Check } from "lucide-react";
 
 type ReportButtonProps = {
@@ -15,6 +15,24 @@ export function ReportButton({ targetType, storyId, targetLabel, compact = false
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "done" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const formId = useId();
+  const reasonId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const reasonRef = useRef<HTMLTextAreaElement>(null);
+  const restoreFocusRef = useRef(false);
+
+  useEffect(() => {
+    if (open) reasonRef.current?.focus();
+    else if (restoreFocusRef.current) {
+      triggerRef.current?.focus();
+      restoreFocusRef.current = false;
+    }
+  }, [open]);
+
+  function closeForm() {
+    restoreFocusRef.current = true;
+    setOpen(false);
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -41,8 +59,8 @@ export function ReportButton({ targetType, storyId, targetLabel, compact = false
 
   if (status === "done") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs text-foreground/50">
-        <Check size={13} className="text-rose" /> Reported — thank you
+      <span role="status" aria-live="polite" className="inline-flex items-center gap-1.5 text-xs text-foreground/50">
+        <Check size={13} aria-hidden="true" className="text-rose" /> Reported — thank you
       </span>
     );
   }
@@ -50,6 +68,7 @@ export function ReportButton({ targetType, storyId, targetLabel, compact = false
   if (!open) {
     return (
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
         className={
@@ -58,6 +77,8 @@ export function ReportButton({ targetType, storyId, targetLabel, compact = false
             : "inline-flex items-center gap-1.5 text-xs text-foreground/50 hover:text-rose-deep"
         }
         aria-label="Report this"
+        aria-expanded="false"
+        aria-controls={formId}
       >
         <Flag size={compact ? 13 : 13} />
         {!compact && "Report this story"}
@@ -66,17 +87,23 @@ export function ReportButton({ targetType, storyId, targetLabel, compact = false
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-2 rounded-xl border border-border bg-card p-4 text-left shadow-sm">
+    <form id={formId} onSubmit={handleSubmit} aria-labelledby={`${formId}-heading`} className="mt-2 rounded-xl border border-border bg-card p-4 text-left shadow-sm">
       {/* Honeypot */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 opacity-0" />
-      <p className="mb-2 text-sm font-medium text-plum">Report this {targetType} to the administrator</p>
+      <p id={`${formId}-heading`} className="mb-2 text-sm font-medium text-plum">Report this {targetType} to the administrator</p>
+      <label htmlFor={reasonId} className="mb-1.5 block text-xs font-medium text-plum">
+        Reason <span className="text-foreground/50">(optional)</span>
+      </label>
       <textarea
+        ref={reasonRef}
+        id={reasonId}
         name="reason"
         rows={3}
+        maxLength={2000}
         placeholder="Reason (optional)"
         className="w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
       />
-      {error && <p className="mt-2 text-xs text-rose-deep">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-rose-deep">{error}</p>}
       <div className="mt-3 flex items-center gap-2">
         <button
           type="submit"
@@ -87,7 +114,7 @@ export function ReportButton({ targetType, storyId, targetLabel, compact = false
         </button>
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={closeForm}
           className="text-xs text-foreground/50 hover:text-foreground/80"
         >
           Cancel

@@ -39,7 +39,7 @@ export function ContactForm() {
 
   if (status === "success") {
     return (
-      <div className="rounded-2xl border border-blush bg-blush-tint p-10 text-center">
+      <div role="status" aria-live="polite" className="rounded-2xl border border-blush bg-blush-tint p-10 text-center">
         <CheckCircle2 className="mx-auto mb-4 text-rose" size={44} />
         <h3 className="text-2xl font-semibold text-plum" style={{ fontFamily: "var(--font-heading)" }}>
           Message sent
@@ -129,7 +129,7 @@ export function ContactForm() {
           />
         </div>
         {error && (
-          <p className="rounded-xl border border-rose/30 bg-rose/5 px-4 py-3 text-sm text-rose-deep">{error}</p>
+          <p role="alert" className="rounded-xl border border-rose/30 bg-rose/5 px-4 py-3 text-sm text-rose-deep">{error}</p>
         )}
         <button
           type="submit"

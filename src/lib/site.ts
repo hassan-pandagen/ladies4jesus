@@ -6,7 +6,9 @@ export const siteConfig = {
     "Ladies 4 Jesus is a welcoming community where women share their testimonies, find daily encouragement, read devotionals, ask faith questions, and grow closer to Jesus together.",
   email: "admin@ladies4jesus.com",
   reportEmail: "reportpost@ladies4jesus.com",
-  url: "https://ladies4jesus.com",
+  // Canonical host is www — the apex 308-redirects here, so metadata, og:url,
+  // canonicals, sitemap, and robots must all point at www to match.
+  url: "https://www.ladies4jesus.com",
 } as const;
 
 export type NavItem = {

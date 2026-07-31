@@ -4,6 +4,14 @@ import Image from "next/image";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getSiteSettings } from "@/sanity/queries";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta({
+  title: "About Us",
+  description:
+    "The heart and story behind Ladies 4 Jesus — a community where women encourage one another and grow closer to Christ.",
+  path: "/about",
+});
 
 export default async function AboutPage() {
   const settings = await getSiteSettings();
