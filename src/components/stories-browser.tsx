@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Search } from "lucide-react";
+import { Heart } from "lucide-react";
+import { SearchBox } from "@/components/ui/search-box";
 
 export type StoryItem = {
   _id: string;
@@ -15,6 +16,11 @@ export type StoryItem = {
 
 export function StoriesBrowser({ items }: { items: StoryItem[] }) {
   const [query, setQuery] = useState("");
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const q = query.trim();
+
+  const scrollToResults = () =>
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -30,20 +36,22 @@ export function StoriesBrowser({ items }: { items: StoryItem[] }) {
   return (
     <div>
       {/* Search */}
-      <div className="mx-auto mb-10 max-w-xl">
-        <div className="relative">
-          <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-foreground/40" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search testimonies..."
-            aria-label="Search testimonies"
-            className="w-full rounded-full border border-border bg-card py-3 pl-12 pr-4 text-sm text-foreground placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
-          />
-        </div>
+      <div className="mx-auto mb-4 max-w-xl">
+        <SearchBox
+          value={query}
+          onChange={setQuery}
+          placeholder="Search testimonies..."
+          onSubmit={scrollToResults}
+        />
       </div>
 
+      {q && items.length > 0 && (
+        <p className="mb-8 text-center text-sm text-foreground/60">
+          {filtered.length} {filtered.length === 1 ? "result" : "results"} for &ldquo;{q}&rdquo;
+        </p>
+      )}
+
+      <div ref={resultsRef} className="scroll-mt-24">
       {items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-card/50 py-16 text-center">
           <p className="text-lg font-medium text-plum">No stories have been shared yet.</p>
@@ -86,6 +94,7 @@ export function StoriesBrowser({ items }: { items: StoryItem[] }) {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

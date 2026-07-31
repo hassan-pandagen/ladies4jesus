@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { MessageCircle, Search, ChevronDown, List } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { MessageCircle, ChevronDown, List } from "lucide-react";
+import { SearchBox } from "@/components/ui/search-box";
 
 export type QAItem = {
   _id: string;
@@ -17,6 +18,11 @@ export function QABrowser({ items }: { items: QAItem[] }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(ALL);
   const [openId, setOpenId] = useState<string | null>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const q = query.trim();
+
+  const scrollToResults = () =>
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -56,17 +62,13 @@ export function QABrowser({ items }: { items: QAItem[] }) {
     <div>
       {/* Search */}
       <div className="mx-auto mb-8 max-w-xl">
-        <div className="relative">
-          <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-foreground/40" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search questions and answers..."
-            aria-label="Search questions and answers"
-            className="w-full rounded-full border border-border bg-card py-3 pl-12 pr-4 text-sm text-foreground placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
-          />
-        </div>
+        <SearchBox
+          value={query}
+          onChange={setQuery}
+          placeholder="Search questions and answers..."
+          ariaLabel="Search questions and answers"
+          onSubmit={scrollToResults}
+        />
       </div>
 
       {/* Category filter (Table of Contents by topic) */}
@@ -88,6 +90,13 @@ export function QABrowser({ items }: { items: QAItem[] }) {
         ))}
       </div>
 
+      {q && items.length > 0 && (
+        <p className="mb-8 text-center text-sm text-foreground/60">
+          {filtered.length} {filtered.length === 1 ? "result" : "results"} for &ldquo;{q}&rdquo;
+        </p>
+      )}
+
+      <div ref={resultsRef} className="scroll-mt-24">
       {/* Table of contents / index for archived Q&A */}
       {filtered.length > 0 && (
         <div className="mx-auto mb-10 max-w-3xl rounded-2xl border border-border bg-blush-tint/40 p-6">
@@ -163,6 +172,7 @@ export function QABrowser({ items }: { items: QAItem[] }) {
             </div>
           );
         })}
+      </div>
       </div>
     </div>
   );

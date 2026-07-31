@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, Search, CalendarDays } from "lucide-react";
+import { BookOpen, CalendarDays } from "lucide-react";
+import { SearchBox } from "@/components/ui/search-box";
 
 export type ThoughtItem = {
   _id: string;
@@ -28,6 +29,11 @@ function formatDate(iso: string | null): string {
 export function ThoughtsBrowser({ items }: { items: ThoughtItem[] }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(ALL);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const q = query.trim();
+
+  const scrollToResults = () =>
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -54,17 +60,13 @@ export function ThoughtsBrowser({ items }: { items: ThoughtItem[] }) {
     <div>
       {/* Search */}
       <div className="mx-auto mb-8 max-w-xl">
-        <div className="relative">
-          <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-foreground/40" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by title, topic, date, or scripture..."
-            aria-label="Search devotionals"
-            className="w-full rounded-full border border-border bg-card py-3 pl-12 pr-4 text-sm text-foreground placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
-          />
-        </div>
+        <SearchBox
+          value={query}
+          onChange={setQuery}
+          placeholder="Search by title, topic, date, or scripture..."
+          ariaLabel="Search devotionals"
+          onSubmit={scrollToResults}
+        />
       </div>
 
       {/* Topic / Category filter */}
@@ -88,7 +90,13 @@ export function ThoughtsBrowser({ items }: { items: ThoughtItem[] }) {
         </div>
       )}
 
-      <div className="grid gap-12 lg:grid-cols-[1fr_280px] lg:gap-16">
+      {q && items.length > 0 && (
+        <p className="mb-8 text-center text-sm text-foreground/60">
+          {filtered.length} {filtered.length === 1 ? "result" : "results"} for &ldquo;{q}&rdquo;
+        </p>
+      )}
+
+      <div ref={resultsRef} className="grid scroll-mt-24 gap-12 lg:grid-cols-[1fr_280px] lg:gap-16">
         {/* Cards */}
         <div>
           {items.length === 0 ? (
