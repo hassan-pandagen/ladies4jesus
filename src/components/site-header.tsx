@@ -41,7 +41,11 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
         "sticky top-0 z-50 transition-all duration-300",
         scrolled
           ? "border-b border-border/70 bg-background/80 shadow-[0_4px_24px_-12px_rgba(74,47,60,0.25)] backdrop-blur-xl"
-          : "border-b border-transparent bg-background/50 backdrop-blur-md"
+          : "border-b border-transparent bg-background/50 backdrop-blur-md",
+        // When the mobile menu is open, make the bar solid and drop the blur.
+        // The blur is a CSS filter that would otherwise trap the fixed backdrop
+        // inside the header, showing it as a grey strip above the menu.
+        open && "border-border/70 bg-background shadow-sm backdrop-blur-none"
       )}
     >
       <Container
@@ -117,18 +121,42 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
           aria-hidden="true"
           onClick={() => setOpen(false)}
           className={cn(
-            "fixed inset-0 top-16 z-40 bg-plum/20 backdrop-blur-sm transition-opacity duration-300",
+            // Start the backdrop at the header's actual bottom (which changes
+            // height with scroll) so there's no gap between header and menu.
+            "fixed inset-0 z-40 bg-plum/20 backdrop-blur-sm transition-opacity duration-300",
+            scrolled ? "top-16" : "top-20",
             open ? "opacity-100" : "opacity-0"
           )}
         />
         <div
           className={cn(
-            "absolute inset-x-0 top-full z-50 border-b border-border bg-background shadow-xl transition-all duration-300",
+            // Cap the panel to the space under the header and let the links
+            // scroll inside it, so the "Share Your Story" button below stays
+            // visible on every device (iPhone, Samsung, Android), tall or short.
+            "absolute inset-x-0 top-full z-50 flex max-h-[calc(100dvh-5rem)] flex-col border-b border-border bg-background shadow-xl transition-all duration-300",
             open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
           )}
         >
-          <Container className="py-5">
-            <ul className="flex flex-col divide-y divide-border/60">
+          <Container className="flex min-h-0 flex-1 flex-col py-3">
+            <ul className="min-h-0 flex-1 divide-y divide-border/60 overflow-y-auto overscroll-contain">
+              {/* Explicit Home link — the logo also returns home, but that
+                  isn't obvious to visitors, so give the menu a clear way back. */}
+              <li>
+                <Link
+                  href="/"
+                  onClick={() => setOpen(false)}
+                  aria-current={pathname === "/" ? "page" : undefined}
+                  className={cn(
+                    "flex flex-col gap-0.5 py-3 transition-colors",
+                    pathname === "/" ? "text-rose-deep" : "text-plum hover:text-rose-deep"
+                  )}
+                >
+                  <span className="text-lg font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
+                    Home
+                  </span>
+                  <span className="text-sm text-foreground/60">Back to the main page</span>
+                </Link>
+              </li>
               {navItems.map((item) => {
                 const active = pathname === item.href;
                 return (
@@ -138,7 +166,7 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
                       onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex flex-col gap-0.5 py-3.5 transition-colors",
+                        "flex flex-col gap-0.5 py-3 transition-colors",
                         active ? "text-rose-deep" : "text-plum hover:text-rose-deep"
                       )}
                     >
@@ -153,7 +181,7 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
                 );
               })}
             </ul>
-            <Button href="/stories/submit" size="lg" className="mt-5 w-full">
+            <Button href="/stories/submit" size="lg" className="mt-3 w-full shrink-0">
               Share Your Story
             </Button>
           </Container>
