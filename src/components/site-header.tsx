@@ -67,8 +67,10 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
             <Logo logoUrl={logoUrl} />
           </Link>
 
+          {/* Desktop bar keeps the primary 7; Blog lives in the footer, the
+              mobile menu, and the homepage news block to avoid crowding here. */}
           <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-            {navItems.map((item) => {
+            {navItems.filter((item) => item.href !== "/blog").map((item) => {
               const active = pathname === item.href;
               return (
                 <Link

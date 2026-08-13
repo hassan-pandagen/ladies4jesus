@@ -465,6 +465,107 @@ export async function getPaintPraisePage(): Promise<PaintPraisePage | null> {
   }
 }
 
+export type BlogPostCard = {
+  _id: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  imageUrl: string | null;
+  imageAlt: string | null;
+  publishedAt: string | null;
+};
+
+type PostRow = {
+  _id: string;
+  title?: string;
+  slug?: string;
+  excerpt?: string;
+  coverImage?: { alt?: string } | null;
+  publishedAt?: string;
+};
+
+const toCard = (r: PostRow): BlogPostCard => ({
+  _id: r._id,
+  title: r.title ?? "",
+  slug: r.slug ?? "",
+  excerpt: r.excerpt ?? null,
+  imageUrl: r.coverImage
+    ? urlFor(r.coverImage).width(800).height(500).fit("crop").auto("format").quality(78).url()
+    : null,
+  imageAlt: r.coverImage?.alt ?? null,
+  publishedAt: r.publishedAt ?? null,
+});
+
+export async function getPosts(): Promise<BlogPostCard[]> {
+  try {
+    const rows = await client.fetch(
+      `*[_type == "post" && defined(slug.current)] | order(publishedAt desc, _createdAt desc){
+        _id, title, "slug": slug.current, excerpt, coverImage, publishedAt
+      }`,
+      {},
+      { next: { revalidate: 60 } }
+    );
+    return (rows ?? []).map(toCard);
+  } catch (err) {
+    console.error("Failed to fetch posts from Sanity:", err);
+    return [];
+  }
+}
+
+/** Newest posts for the homepage teaser. Returns [] when there are none. */
+export async function getRecentPosts(limit = 3): Promise<BlogPostCard[]> {
+  const posts = await getPosts();
+  return posts.slice(0, limit);
+}
+
+export type BlogPostDetail = {
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  imageUrl: string | null;
+  imageAlt: string | null;
+  publishedAt: string | null;
+  // Raw Portable Text, rendered by <PortableText/>.
+  body: unknown[];
+};
+
+/** Looks up by slug, falling back to _id so a post without a slug still resolves. */
+export async function getPostBySlug(route: string): Promise<BlogPostDetail | null> {
+  try {
+    const p = await client.fetch(
+      `*[_type == "post" && (slug.current == $route || _id == $route)][0]{
+        title, "slug": slug.current, excerpt, coverImage, publishedAt, body
+      }`,
+      { route },
+      { next: { revalidate: 60 } }
+    );
+    if (!p) return null;
+    return {
+      title: p.title ?? "",
+      slug: p.slug ?? route,
+      excerpt: p.excerpt ?? null,
+      imageUrl: p.coverImage
+        ? urlFor(p.coverImage).width(1200).height(675).fit("crop").auto("format").quality(80).url()
+        : null,
+      imageAlt: p.coverImage?.alt ?? null,
+      publishedAt: p.publishedAt ?? null,
+      body: Array.isArray(p.body) ? p.body : [],
+    };
+  } catch (err) {
+    console.error("Failed to fetch post from Sanity:", err);
+    return null;
+  }
+}
+
+export async function getAllPostSlugs(): Promise<string[]> {
+  try {
+    const rows = await client.fetch(`*[_type == "post" && defined(slug.current)]{ "slug": slug.current }`);
+    return (rows ?? []).map((r: { slug?: string }) => r.slug).filter(Boolean) as string[];
+  } catch {
+    return [];
+  }
+}
+
 export async function getApprovedComments(postId: string): Promise<CommentItem[]> {
   try {
     const rows = await client.fetch(

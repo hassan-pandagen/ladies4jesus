@@ -11,6 +11,7 @@ import { message } from "./src/sanity/schemas/message";
 import { report } from "./src/sanity/schemas/report";
 import { page } from "./src/sanity/schemas/page";
 import { paintPraise } from "./src/sanity/schemas/paintPraise";
+import { post } from "./src/sanity/schemas/post";
 
 export default defineConfig({
   name: "ladies4jesus",
@@ -41,6 +42,13 @@ export default defineConfig({
               ),
             S.divider(),
             S.listItem()
+              .title("Blog / News")
+              .child(
+                S.documentTypeList("post")
+                  .title("Blog / News")
+                  .defaultOrdering([{ field: "publishedAt", direction: "desc" }])
+              ),
+            S.listItem()
               .title("Devotionals / Thoughts to Ponder")
               .child(S.documentTypeList("devotional").title("Devotionals")),
             S.listItem()
@@ -67,6 +75,6 @@ export default defineConfig({
     visionTool({ defaultApiVersion: "2024-01-01" }),
   ],
   schema: {
-    types: [siteSettings, devotional, testimony, qa, comment, message, report, page, paintPraise],
+    types: [siteSettings, devotional, testimony, qa, comment, message, report, page, paintPraise, post],
   },
 });

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hero } from "@/components/sections/hero";
 import { Welcome } from "@/components/sections/welcome";
 import { Featured } from "@/components/sections/featured";
+import { LatestPosts } from "@/components/sections/latest-posts";
 import { StoryCta } from "@/components/sections/story-cta";
 
 // Homepage keeps the default title/openGraph from the root layout; it only
@@ -16,6 +17,7 @@ export default function Home() {
       <Hero />
       <Welcome />
       <Featured />
+      <LatestPosts />
       <StoryCta />
     </>
   );
