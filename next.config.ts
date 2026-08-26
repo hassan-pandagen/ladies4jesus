@@ -32,6 +32,14 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   images: {
+    // AVIF optimization is intentionally NOT enabled (WebP only). The Aug 2026
+    // Next.js security release (GHSA-2xp9-vwfh-vxw4) disables AVIF optimization
+    // because of an unauthenticated RCE in libheif/sharp triggered by an
+    // attacker-controlled AVIF *input*. Making the output format explicit keeps
+    // this safe even if Next is ever downgraded.
+    formats: ["image/webp"],
+    // Optimizer inputs are restricted to the Sanity image CDN — no arbitrary
+    // remote hosts can be passed to /_next/image.
     remotePatterns: [
       {
         protocol: "https",
