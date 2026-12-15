@@ -1,15 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import { useFieldError } from "@/lib/use-field-error";
 import { Loader2, CheckCircle2 } from "lucide-react";
 
 export function CommentForm({ postId }: { postId: string }) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const { fieldProps, showFieldError, clearFieldError } = useFieldError("comment-error");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    clearFieldError();
     setStatus("submitting");
     const formEl = e.currentTarget;
     const data = new FormData(formEl);
@@ -19,6 +22,7 @@ export function CommentForm({ postId }: { postId: string }) {
       const json = await res.json();
       if (!res.ok || !json.ok) {
         setError(json.error || "Something went wrong.");
+        showFieldError(formEl, json.field);
         setStatus("error");
         return;
       }
@@ -55,22 +59,22 @@ export function CommentForm({ postId }: { postId: string }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="comment-name" className="mb-1.5 block text-sm font-medium text-plum">Your name</label>
-          <input id="comment-name" name="name" type="text" required maxLength={100} autoComplete="name" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20" />
+          <input id="comment-name" name="name" {...fieldProps("name")} type="text" required maxLength={100} autoComplete="name" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/70 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20" />
         </div>
         <div>
-          <label htmlFor="comment-email" className="mb-1.5 block text-sm font-medium text-plum">Email <span className="text-foreground/50">(private, optional)</span></label>
-          <input id="comment-email" name="email" type="email" maxLength={254} autoComplete="email" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20" />
+          <label htmlFor="comment-email" className="mb-1.5 block text-sm font-medium text-plum">Email <span className="text-foreground/75">(private, optional)</span></label>
+          <input id="comment-email" name="email" {...fieldProps("email")} type="email" maxLength={254} autoComplete="email" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/70 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20" />
         </div>
       </div>
       <div>
         <label htmlFor="comment-body" className="mb-1.5 block text-sm font-medium text-plum">Encouraging word</label>
-        <textarea id="comment-body" name="body" rows={4} required maxLength={2000} placeholder="Share a word of encouragement..." aria-describedby="comment-help" className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20" />
+        <textarea id="comment-body" name="body" {...fieldProps("body", "comment-help")} rows={4} required maxLength={2000} placeholder="Share a word of encouragement..." className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/70 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20" />
       </div>
-      {error && <p role="alert" className="text-sm text-rose-deep">{error}</p>}
+      {error && <p id="comment-error" role="alert" className="text-sm text-rose-deep">{error}</p>}
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="inline-flex items-center justify-center gap-2 rounded-full bg-rose px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-rose-deep disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-2 rounded-full bg-rose-deep px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-rose-darker disabled:opacity-60"
       >
         {status === "submitting" ? (
           <>
@@ -80,7 +84,7 @@ export function CommentForm({ postId }: { postId: string }) {
           "Post Comment"
         )}
       </button>
-      <p id="comment-help" className="text-xs text-foreground/50">Comments are reviewed before they appear.</p>
+      <p id="comment-help" className="text-xs text-foreground/75">Comments are reviewed before they appear.</p>
     </form>
   );
 }

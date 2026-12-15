@@ -1,4 +1,5 @@
 import { defineType, defineField, defineArrayMember } from "sanity";
+import { altField, headingOrder, richTextStyles } from "./fields";
 
 export const post = defineType({
   name: "post",
@@ -25,7 +26,7 @@ export const post = defineType({
       title: "Cover Image",
       type: "image",
       options: { hotspot: true },
-      fields: [{ name: "alt", title: "Alt text", type: "string" }],
+      fields: [altField()],
     }),
     defineField({ name: "publishedAt", title: "Published At", type: "datetime" }),
     defineField({
@@ -35,6 +36,7 @@ export const post = defineType({
       of: [
         defineArrayMember({
           type: "block",
+          styles: richTextStyles,
           marks: {
             annotations: [
               {
@@ -57,9 +59,10 @@ export const post = defineType({
         defineArrayMember({
           type: "image",
           options: { hotspot: true },
-          fields: [{ name: "alt", title: "Alt text", type: "string" }],
+          fields: [altField()],
         }),
       ],
+      validation: (R) => R.custom(headingOrder),
     }),
   ],
   orderings: [

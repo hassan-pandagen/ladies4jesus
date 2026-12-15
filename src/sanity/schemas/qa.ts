@@ -1,4 +1,5 @@
 import { defineType, defineField } from "sanity";
+import { headingOrder, richTextBlock } from "./fields";
 
 export const qa = defineType({
   name: "qa",
@@ -10,8 +11,8 @@ export const qa = defineType({
       name: "answer",
       title: "Answer",
       type: "array",
-      of: [{ type: "block" }],
-      validation: (R) => R.required(),
+      of: [richTextBlock],
+      validation: (R) => R.required().custom(headingOrder),
     }),
     defineField({ name: "askedBy", title: "Asked By (optional)", type: "string" }),
     defineField({ name: "email", title: "Asker Email (private)", type: "string" }),

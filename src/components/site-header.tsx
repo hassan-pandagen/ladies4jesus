@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -14,6 +14,7 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Scroll-aware: header condenses + gains a frosted background after scrolling.
   useEffect(() => {
@@ -23,10 +24,15 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Mobile menu: close on Escape + lock body scroll while open.
+  // Mobile menu: close on Escape (returning focus to the toggle, so keyboard
+  // users are not left on a hidden link) + lock body scroll while open.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
@@ -103,6 +109,7 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
             Share Your Story
           </Button>
           <button
+            ref={toggleRef}
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
@@ -121,7 +128,10 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
           type="button"
           tabIndex={-1}
           aria-hidden="true"
-          onClick={() => setOpen(false)}
+          onClick={() => {
+            setOpen(false);
+            toggleRef.current?.focus();
+          }}
           className={cn(
             // Start the backdrop at the header's actual bottom (which changes
             // height with scroll) so there's no gap between header and menu.
@@ -140,6 +150,7 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
           )}
         >
           <Container className="flex min-h-0 flex-1 flex-col py-3">
+            <nav aria-label="Mobile" className="flex min-h-0 flex-1 flex-col">
             <ul className="min-h-0 flex-1 divide-y divide-border/60 overflow-y-auto overscroll-contain">
               {/* Explicit Home link — the logo also returns home, but that
                   isn't obvious to visitors, so give the menu a clear way back. */}
@@ -156,7 +167,7 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
                   <span className="text-lg font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
                     Home
                   </span>
-                  <span className="text-sm text-foreground/60">Back to the main page</span>
+                  <span className="text-sm text-foreground/75">Back to the main page</span>
                 </Link>
               </li>
               {navItems.map((item) => {
@@ -176,13 +187,14 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
                         {item.label}
                       </span>
                       {item.description && (
-                        <span className="text-sm text-foreground/60">{item.description}</span>
+                        <span className="text-sm text-foreground/75">{item.description}</span>
                       )}
                     </Link>
                   </li>
                 );
               })}
             </ul>
+            </nav>
             <Button href="/stories/submit" size="lg" className="mt-3 w-full shrink-0">
               Share Your Story
             </Button>

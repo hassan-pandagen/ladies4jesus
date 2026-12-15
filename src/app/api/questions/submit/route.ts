@@ -56,12 +56,12 @@ export async function POST(req: Request) {
 
   if (question.length < 10) {
     return NextResponse.json(
-      { ok: false, error: "Please share a bit more detail in your question." },
+      { ok: false, error: "Please share a bit more detail in your question.", field: "question" },
       { status: 400 }
     );
   }
   if (!validEmail(email)) {
-    return NextResponse.json({ ok: false, error: "Please enter a valid email address." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Please enter a valid email address.", field: "email" }, { status: 400 });
   }
 
   try {

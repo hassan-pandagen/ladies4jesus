@@ -38,7 +38,7 @@ export default async function BlogPage() {
         {posts.length === 0 ? (
           <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-border bg-card/50 py-16 text-center">
             <p className="text-lg font-medium text-plum">No posts yet.</p>
-            <p className="mt-2 text-foreground/60">Check back soon for news from our community.</p>
+            <p className="mt-2 text-foreground/75">Check back soon for news from our community.</p>
           </div>
         ) : (
           <div className="mx-auto grid max-w-5xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -61,7 +61,7 @@ export default async function BlogPage() {
                 )}
                 <div className="flex flex-1 flex-col p-6">
                   {p.publishedAt && (
-                    <span className="mb-2 text-xs text-foreground/50">{formatDate(p.publishedAt)}</span>
+                    <span className="mb-2 text-xs text-foreground/75">{formatDate(p.publishedAt)}</span>
                   )}
                   <h2 className="mb-2 text-lg font-semibold text-plum group-hover:text-rose-deep" style={{ fontFamily: "var(--font-heading)" }}>
                     {p.title}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useFieldError } from "@/lib/use-field-error";
 import { Loader2, CheckCircle2 } from "lucide-react";
 
 const subjects = [
@@ -14,10 +15,12 @@ const subjects = [
 export function ContactForm() {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const { fieldProps, showFieldError, clearFieldError } = useFieldError("contact-error");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    clearFieldError();
     setStatus("submitting");
     const formEl = e.currentTarget;
     const data = new FormData(formEl);
@@ -26,6 +29,7 @@ export function ContactForm() {
       const json = await res.json();
       if (!res.ok || !json.ok) {
         setError(json.error || "Something went wrong. Please try again.");
+        showFieldError(formEl, json.field);
         setStatus("error");
         return;
       }
@@ -50,7 +54,7 @@ export function ContactForm() {
         <button
           type="button"
           onClick={() => setStatus("idle")}
-          className="mt-6 rounded-full border border-rose px-6 py-2.5 text-sm font-semibold text-rose-deep transition-colors hover:bg-rose hover:text-white"
+          className="mt-6 rounded-full border border-rose px-6 py-2.5 text-sm font-semibold text-rose-deep transition-colors hover:bg-rose-deep hover:text-white"
         >
           Send another message
         </button>
@@ -79,10 +83,10 @@ export function ContactForm() {
           </label>
           <input
             id="name"
-            name="name"
+            name="name" {...fieldProps("name")}
             type="text"
             placeholder="Jane Smith"
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
+            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-foreground/70 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
           />
         </div>
         <div>
@@ -91,10 +95,10 @@ export function ContactForm() {
           </label>
           <input
             id="email"
-            name="email"
+            name="email" {...fieldProps("email")}
             type="email"
             placeholder="jane@example.com"
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
+            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-foreground/70 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
           />
         </div>
         <div>
@@ -121,20 +125,20 @@ export function ContactForm() {
           </label>
           <textarea
             id="message"
-            name="message"
+            name="message" {...fieldProps("message")}
             rows={5}
             required
             placeholder="Type your message here..."
-            className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
+            className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-foreground/70 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
           />
         </div>
         {error && (
-          <p role="alert" className="rounded-xl border border-rose/30 bg-rose/5 px-4 py-3 text-sm text-rose-deep">{error}</p>
+          <p id="contact-error" role="alert" className="rounded-xl border border-rose/30 bg-rose/5 px-4 py-3 text-sm text-rose-deep">{error}</p>
         )}
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-rose py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-rose-deep hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-rose-deep py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-rose-darker hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
         >
           {status === "submitting" ? (
             <>

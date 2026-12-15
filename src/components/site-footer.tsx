@@ -115,7 +115,7 @@ export function SiteFooter() {
             <p>
               Designed &amp; developed by{" "}
               <a
-                href="https://pandacodegen.com"
+                href="https://www.pandacodegen.com/work/ladies-4-jesus"
                 target="_blank"
                 rel="nofollow noopener noreferrer"
                 className="font-medium text-foreground/80 underline-offset-4 transition-colors hover:text-rose-deep hover:underline"

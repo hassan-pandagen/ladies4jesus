@@ -52,16 +52,16 @@ export async function POST(req: Request) {
   }
 
   if (!name) {
-    return NextResponse.json({ ok: false, error: "Please add your name." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Please add your name.", field: "name" }, { status: 400 });
   }
   if (body.length < 2) {
-    return NextResponse.json({ ok: false, error: "Please write a comment." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Please write a comment.", field: "body" }, { status: 400 });
   }
   if (!postId) {
     return NextResponse.json({ ok: false, error: "Missing post reference." }, { status: 400 });
   }
   if (!validEmail(email)) {
-    return NextResponse.json({ ok: false, error: "Please enter a valid email address." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Please enter a valid email address.", field: "email" }, { status: 400 });
   }
 
   try {

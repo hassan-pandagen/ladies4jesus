@@ -1,6 +1,10 @@
 import { client } from "./client";
 import { urlFor } from "./image";
 
+/** The editor-written image description, or null when none was entered. */
+const altOf = (img: unknown): string | null =>
+  (img as { alt?: string } | null | undefined)?.alt?.trim() || null;
+
 export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings" && _id == "siteSettings"][0]{
   siteName,
   tagline,
@@ -111,6 +115,7 @@ export type Devotional = {
   excerpt: string;
   publishedAt: string | null;
   imageUrl: string | null;
+  imageAlt: string | null;
 };
 
 export const DEVOTIONAL_CATEGORY_LABELS: Record<string, string> = {
@@ -142,9 +147,10 @@ export async function getDevotionals(): Promise<Devotional[]> {
     );
 
     return (rows ?? []).map(
-      (r: { coverImage?: unknown; excerpt?: string } & Omit<Devotional, "imageUrl" | "excerpt">) => ({
+      (r: { coverImage?: unknown; excerpt?: string } & Omit<Devotional, "imageUrl" | "imageAlt" | "excerpt">) => ({
         ...r,
         excerpt: r.excerpt ?? "",
+        imageAlt: altOf(r.coverImage),
         imageUrl: r.coverImage
           ? urlFor(r.coverImage).width(800).height(600).fit("crop").auto("format").quality(75).url()
           : null,
@@ -169,6 +175,7 @@ export type DevotionalDetail = {
   author: string | null;
   publishedAt: string | null;
   imageUrl: string | null;
+  imageAlt: string | null;
   blocks: DevotionalBlock[];
 };
 
@@ -202,6 +209,7 @@ export async function getDevotionalBySlug(route: string): Promise<DevotionalDeta
       imageUrl: d.coverImage
         ? urlFor(d.coverImage).width(1200).height(675).fit("crop").auto("format").quality(78).url()
         : null,
+      imageAlt: altOf(d.coverImage),
       blocks,
     };
   } catch (err) {
@@ -228,6 +236,7 @@ export type Testimony = {
   story: string;
   publishedAt: string | null;
   imageUrl: string | null;
+  imageAlt: string | null;
 };
 
 export async function getTestimonies(): Promise<Testimony[]> {
@@ -247,8 +256,9 @@ export async function getTestimonies(): Promise<Testimony[]> {
     );
 
     return (rows ?? []).map(
-      (r: { photo?: unknown } & Omit<Testimony, "imageUrl">) => ({
+      (r: { photo?: unknown } & Omit<Testimony, "imageUrl" | "imageAlt">) => ({
         ...r,
+        imageAlt: altOf(r.photo),
         imageUrl: r.photo
           ? urlFor(r.photo).width(600).height(600).fit("crop").auto("format").quality(78).url()
           : null,
@@ -310,6 +320,7 @@ export type TestimonyDetail = {
   story: string;
   videoUrl: string | null;
   imageUrl: string | null;
+  imageAlt: string | null;
   allowComments: boolean;
   publishedAt: string | null;
 };
@@ -332,6 +343,7 @@ export async function getTestimonyById(id: string): Promise<TestimonyDetail | nu
       story: t.story ?? "",
       videoUrl: t.videoUrl ?? null,
       imageUrl: t.photo ? urlFor(t.photo).width(1200).height(900).fit("crop").auto("format").quality(78).url() : null,
+      imageAlt: altOf(t.photo),
       allowComments: t.allowComments !== false,
       publishedAt: t.publishedAt ?? null,
     };
@@ -362,7 +374,7 @@ export type SitePage = {
   subheading: string | null;
   imageUrl: string | null;
   paragraphs: string[];
-  gallery: { imageUrl: string; caption: string | null }[];
+  gallery: GalleryItem[];
 };
 
 export async function getPageBySlug(slug: string): Promise<SitePage | null> {
@@ -382,10 +394,7 @@ export async function getPageBySlug(slug: string): Promise<SitePage | null> {
           .filter((t: string) => t.trim().length > 0)
       : [];
     const gallery = Array.isArray(p.gallery)
-      ? p.gallery.map((g: { caption?: string }) => ({
-          imageUrl: urlFor(g).width(800).height(800).fit("crop").auto("format").quality(78).url(),
-          caption: g.caption ?? null,
-        }))
+      ? galleryUrls(p.gallery)
       : [];
     return {
       title: p.title ?? "",
@@ -403,7 +412,7 @@ export async function getPageBySlug(slug: string): Promise<SitePage | null> {
   }
 }
 
-export type GalleryItem = { imageUrl: string; caption: string | null };
+export type GalleryItem = { imageUrl: string; alt: string | null; caption: string | null };
 
 export type PaintPraiseFeature = { icon: string; title: string; body: string };
 
@@ -424,6 +433,7 @@ const galleryUrls = (arr: unknown): GalleryItem[] =>
   Array.isArray(arr)
     ? arr.map((g: { caption?: string }) => ({
         imageUrl: urlFor(g).width(800).height(800).fit("crop").auto("format").quality(78).url(),
+        alt: altOf(g),
         caption: g.caption ?? null,
       }))
     : [];

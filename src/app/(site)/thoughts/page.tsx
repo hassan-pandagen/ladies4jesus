@@ -25,6 +25,7 @@ export default async function ThoughtsPage() {
     excerpt: r.excerpt,
     date: r.publishedAt,
     imageUrl: r.imageUrl,
+    imageAlt: r.imageAlt,
   }));
 
   return (

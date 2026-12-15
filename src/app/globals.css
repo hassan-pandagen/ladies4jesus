@@ -20,7 +20,8 @@
   --blush-soft: #fee2ef; /* pale fill */
   --blush-tint: #fff3f8; /* lightest wash */
   --rose: #fb5fab; /* client primary pink */
-  --rose-deep: #c4197b; /* darkened for AA text on light */
+  --rose-deep: #c4197b; /* darkened for AA: 5.57:1 with white text, 5.18:1 on cream */
+  --rose-darker: #a8146a; /* hover state for rose-deep fills: 7.06:1 with white text */
   --plum: #4a2f3c; /* headings */
   --gold: #c99a4e; /* warm gold accent */
   --gold-soft: #ead9b6;
@@ -40,6 +41,7 @@
   --color-blush-tint: var(--blush-tint);
   --color-rose: var(--rose);
   --color-rose-deep: var(--rose-deep);
+  --color-rose-darker: var(--rose-darker);
   --color-plum: var(--plum);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);

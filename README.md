@@ -67,8 +67,11 @@ website** and the **CMS** (`/studio`) from the same codebase.
   images, swappable anytime).
 - **SEO** — per-page titles, descriptions, canonicals, Open Graph images,
   Organization + WebSite JSON-LD, `sitemap.xml`, and `robots.txt`.
-- **Accessibility & performance** — WCAG AA color contrast, optimized/responsive
-  images, image-CDN preconnect, and priority hints on the LCP image.
+- **Accessibility & performance** — colour contrast checked against the AA ratio
+  (4.5:1), skip link, keyboard-operable menu, labelled forms with field-level errors,
+  CMS checks for image descriptions and heading order, axe-core checks in CI
+  (results and known gaps: [`docs/accessibility-checks.md`](./docs/accessibility-checks.md)),
+  optimized/responsive images, image-CDN preconnect, and priority hints on the LCP image.
 - **Hardened headers** — strict Content-Security-Policy and security headers
   (the Studio route is exempted from CSP so it can load its own assets).
 

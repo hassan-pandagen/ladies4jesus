@@ -12,6 +12,7 @@ export type StoryItem = {
   title: string | null;
   excerpt: string;
   imageUrl: string | null;
+  imageAlt: string | null;
 };
 
 export function StoriesBrowser({ items }: { items: StoryItem[] }) {
@@ -46,7 +47,7 @@ export function StoriesBrowser({ items }: { items: StoryItem[] }) {
       </div>
 
       {q && items.length > 0 && (
-        <p className="mb-8 text-center text-sm text-foreground/60">
+        <p className="mb-8 text-center text-sm text-foreground/75">
           {filtered.length} {filtered.length === 1 ? "result" : "results"} for &ldquo;{q}&rdquo;
         </p>
       )}
@@ -55,10 +56,10 @@ export function StoriesBrowser({ items }: { items: StoryItem[] }) {
       {items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-card/50 py-16 text-center">
           <p className="text-lg font-medium text-plum">No stories have been shared yet.</p>
-          <p className="mt-2 text-foreground/60">Be the first to share what God has done in your life.</p>
+          <p className="mt-2 text-foreground/75">Be the first to share what God has done in your life.</p>
         </div>
       ) : filtered.length === 0 ? (
-        <p className="py-12 text-center text-foreground/60">No stories match your search.</p>
+        <p className="py-12 text-center text-foreground/75">No stories match your search.</p>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((s) => (
@@ -70,7 +71,7 @@ export function StoriesBrowser({ items }: { items: StoryItem[] }) {
               <div className="mb-3 flex items-center gap-2">
                 {s.imageUrl ? (
                   <span className="relative h-9 w-9 overflow-hidden rounded-full">
-                    <Image src={s.imageUrl} alt={s.name} fill className="object-cover" sizes="36px" />
+                    <Image src={s.imageUrl} alt={s.imageAlt || s.name} fill className="object-cover" sizes="36px" />
                   </span>
                 ) : (
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blush-soft">

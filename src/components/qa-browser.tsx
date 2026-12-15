@@ -53,7 +53,7 @@ export function QABrowser({ items }: { items: QAItem[] }) {
     return (
       <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-border bg-card/50 py-16 text-center">
         <p className="text-lg font-medium text-plum">No questions have been answered yet.</p>
-        <p className="mt-2 text-foreground/60">Have something on your heart? Ask below and it may be answered here.</p>
+        <p className="mt-2 text-foreground/75">Have something on your heart? Ask below and it may be answered here.</p>
       </div>
     );
   }
@@ -81,7 +81,7 @@ export function QABrowser({ items }: { items: QAItem[] }) {
             aria-pressed={active === cat}
             className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
               active === cat
-                ? "border-rose bg-rose text-white"
+                ? "border-rose-deep bg-rose-deep text-white"
                 : "border-border bg-card text-foreground/70 hover:border-rose/40 hover:text-rose-deep"
             }`}
           >
@@ -91,7 +91,7 @@ export function QABrowser({ items }: { items: QAItem[] }) {
       </div>
 
       {q && items.length > 0 && (
-        <p className="mb-8 text-center text-sm text-foreground/60">
+        <p className="mb-8 text-center text-sm text-foreground/75">
           {filtered.length} {filtered.length === 1 ? "result" : "results"} for &ldquo;{q}&rdquo;
         </p>
       )}
@@ -115,7 +115,7 @@ export function QABrowser({ items }: { items: QAItem[] }) {
                   className="text-left text-sm text-plum transition-colors hover:text-rose-deep hover:underline"
                 >
                   {item.category && (
-                    <span className="mr-2 text-xs font-medium uppercase tracking-wide text-rose/70">
+                    <span className="mr-2 text-xs font-medium uppercase tracking-wide text-rose-deep">
                       {item.category}
                     </span>
                   )}
@@ -130,7 +130,7 @@ export function QABrowser({ items }: { items: QAItem[] }) {
       {/* Results */}
       <div className="mx-auto max-w-3xl space-y-4">
         {filtered.length === 0 && (
-          <p className="py-12 text-center text-foreground/60">
+          <p className="py-12 text-center text-foreground/75">
             No questions match your search. Try a different word or category.
           </p>
         )}
@@ -148,7 +148,7 @@ export function QABrowser({ items }: { items: QAItem[] }) {
                 <MessageCircle size={20} className="mt-0.5 shrink-0 text-rose" />
                 <span className="flex-1">
                   {item.category && (
-                    <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-rose">
+                    <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-rose-deep">
                       {item.category}
                     </span>
                   )}
@@ -158,14 +158,14 @@ export function QABrowser({ items }: { items: QAItem[] }) {
                 </span>
                 <ChevronDown
                   size={20}
-                  className={`mt-1 shrink-0 text-foreground/40 transition-transform ${open ? "rotate-180" : ""}`}
+                  className={`mt-1 shrink-0 text-foreground/75 transition-transform ${open ? "rotate-180" : ""}`}
                 />
               </button>
               {open && (
                 <div className="px-6 pb-6 pl-14">
                   <p className="whitespace-pre-line text-foreground/75 leading-relaxed">{item.answer}</p>
                   {item.answeredBy && (
-                    <p className="mt-3 text-sm italic text-foreground/50">&mdash; {item.answeredBy}</p>
+                    <p className="mt-3 text-sm italic text-foreground/75">&mdash; {item.answeredBy}</p>
                   )}
                 </div>
               )}

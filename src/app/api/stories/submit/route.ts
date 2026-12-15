@@ -66,21 +66,21 @@ export async function POST(req: Request) {
 
   if (story.length < 50) {
     return NextResponse.json(
-      { ok: false, error: "Please share a bit more of your story (at least 50 characters)." },
+      { ok: false, error: "Please share a bit more of your story (at least 50 characters).", field: "story" },
       { status: 400 }
     );
   }
   if (!consent) {
     return NextResponse.json(
-      { ok: false, error: "Please give permission to publish before submitting." },
+      { ok: false, error: "Please give permission to publish before submitting.", field: "consent" },
       { status: 400 }
     );
   }
   if (!validEmail(email)) {
-    return NextResponse.json({ ok: false, error: "Please enter a valid email address." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Please enter a valid email address.", field: "email" }, { status: 400 });
   }
   if (!validPublicVideoUrl(videoUrl)) {
-    return NextResponse.json({ ok: false, error: "Video must be a YouTube, Vimeo, or uploaded testimony video." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Video must be a YouTube, Vimeo, or uploaded testimony video.", field: "videoUrl" }, { status: 400 });
   }
 
   try {
@@ -88,10 +88,10 @@ export async function POST(req: Request) {
     let photoRef: { _type: "image"; asset: { _type: "reference"; _ref: string } } | undefined;
     if (photo && photo instanceof File && photo.size > 0) {
       if (!ALLOWED_IMAGE_TYPES.includes(photo.type)) {
-        return NextResponse.json({ ok: false, error: "Photo must be a JPG, PNG, or WebP image." }, { status: 400 });
+        return NextResponse.json({ ok: false, error: "Photo must be a JPG, PNG, or WebP image.", field: "photo" }, { status: 400 });
       }
       if (photo.size > MAX_IMAGE_BYTES) {
-        return NextResponse.json({ ok: false, error: "Photo is too large. Please use an image under 8 MB." }, { status: 400 });
+        return NextResponse.json({ ok: false, error: "Photo is too large. Please use an image under 8 MB.", field: "photo" }, { status: 400 });
       }
       const buffer = Buffer.from(await photo.arrayBuffer());
       const asset = await writeClient.assets.upload("image", buffer, {

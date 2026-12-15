@@ -82,7 +82,7 @@ export default async function BlogPostPage({
               {post.title}
             </h1>
             {post.publishedAt && (
-              <p className="mt-2 text-sm text-foreground/60">{formatDate(post.publishedAt)}</p>
+              <p className="mt-2 text-sm text-foreground/75">{formatDate(post.publishedAt)}</p>
             )}
           </header>
 

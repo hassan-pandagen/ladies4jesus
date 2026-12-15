@@ -1,4 +1,5 @@
 import { defineType, defineField } from "sanity";
+import { altField, headingOrder, richTextBlock } from "./fields";
 
 export const devotional = defineType({
   name: "devotional",
@@ -14,12 +15,14 @@ export const devotional = defineType({
       title: "Cover Image",
       type: "image",
       options: { hotspot: true },
+      fields: [altField()],
     }),
     defineField({
       name: "body",
       title: "Body",
       type: "array",
-      of: [{ type: "block" }],
+      of: [richTextBlock],
+      validation: (R) => R.custom(headingOrder),
     }),
     defineField({ name: "scripture", title: "Scripture Reference", type: "string" }),
     defineField({ name: "scriptureText", title: "Scripture Text", type: "text" }),

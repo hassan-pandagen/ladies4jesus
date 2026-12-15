@@ -46,7 +46,7 @@ function renderSpan(span: Span, markDefs: MarkDef[]): ReactNode {
       node = (
         <a
           href={def.href}
-          className="font-medium text-rose-deep underline underline-offset-2 hover:text-rose"
+          className="font-medium text-rose-deep underline underline-offset-2 hover:text-rose-darker"
           {...(external ? { target: "_blank", rel: "nofollow noopener" } : {})}
         >
           {node}

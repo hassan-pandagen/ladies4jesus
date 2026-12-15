@@ -88,7 +88,7 @@ export default async function StoryDetailPage({ params }: { params: Promise<{ id
                 {story.title}
               </h1>
             )}
-            <p className="mt-2 text-sm text-foreground/60">
+            <p className="mt-2 text-sm text-foreground/75">
               Shared by {story.name}
               {story.publishedAt && <> &middot; {formatDate(story.publishedAt)}</>}
             </p>
@@ -96,12 +96,15 @@ export default async function StoryDetailPage({ params }: { params: Promise<{ id
 
           {story.imageUrl && (
             <div className="relative mb-8 aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-md">
-              <Image src={story.imageUrl} alt={story.title || "Testimony"} fill className="object-cover" sizes="(min-width: 768px) 768px, 100vw" />
+              <Image src={story.imageUrl} alt={story.imageAlt || story.title || "Testimony"} fill className="object-cover" sizes="(min-width: 768px) 768px, 100vw" />
             </div>
           )}
 
           {directVideo && (
             <div className="mb-8 aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-md">
+              {/* Known gap (docs/accessibility-checks.md): visitor-uploaded videos
+                  have no captions file yet, so there is no <track> to add. */}
+              {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
               <video src={directVideo} controls playsInline className="h-full w-full" />
             </div>
           )}
@@ -129,12 +132,12 @@ export default async function StoryDetailPage({ params }: { params: Promise<{ id
         <section className="mt-12">
           <h2 className="flex items-center gap-2 text-2xl font-semibold text-plum" style={{ fontFamily: "var(--font-heading)" }}>
             <MessageCircle size={22} className="text-rose" />
-            Encouragements {comments.length > 0 && <span className="text-base font-normal text-foreground/50">({comments.length})</span>}
+            Encouragements {comments.length > 0 && <span className="text-base font-normal text-foreground/75">({comments.length})</span>}
           </h2>
 
           <div className="mt-6 space-y-4">
             {comments.length === 0 && (
-              <p className="text-sm text-foreground/60">Be the first to leave an encouraging word.</p>
+              <p className="text-sm text-foreground/75">Be the first to leave an encouraging word.</p>
             )}
             {comments.map((c) => {
               return (
@@ -153,7 +156,7 @@ export default async function StoryDetailPage({ params }: { params: Promise<{ id
             {story.allowComments ? (
               <CommentForm postId={story._id} />
             ) : (
-              <p className="rounded-xl border border-border bg-card p-5 text-sm text-foreground/60">
+              <p className="rounded-xl border border-border bg-card p-5 text-sm text-foreground/75">
                 Comments are turned off for this story.
               </p>
             )}

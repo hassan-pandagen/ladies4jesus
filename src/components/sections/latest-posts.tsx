@@ -52,7 +52,7 @@ export async function LatestPosts() {
               )}
               <div className="flex flex-1 flex-col p-6">
                 {p.publishedAt && (
-                  <span className="mb-2 text-xs text-foreground/50">{formatDate(p.publishedAt)}</span>
+                  <span className="mb-2 text-xs text-foreground/75">{formatDate(p.publishedAt)}</span>
                 )}
                 <h3 className="mb-2 text-lg font-semibold text-plum group-hover:text-rose-deep" style={{ fontFamily: "var(--font-heading)" }}>
                   {p.title}

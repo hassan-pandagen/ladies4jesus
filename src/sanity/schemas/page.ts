@@ -1,4 +1,5 @@
 import { defineType, defineField } from "sanity";
+import { altField, headingOrder, richTextBlock } from "./fields";
 
 export const page = defineType({
   name: "page",
@@ -19,7 +20,8 @@ export const page = defineType({
       name: "body",
       title: "Body",
       type: "array",
-      of: [{ type: "block" }],
+      of: [richTextBlock],
+      validation: (R) => R.custom(headingOrder),
     }),
     defineField({
       name: "gallery",
@@ -31,6 +33,7 @@ export const page = defineType({
           type: "image",
           options: { hotspot: true },
           fields: [
+            altField(),
             { name: "caption", title: "Caption", type: "string" },
           ],
         },

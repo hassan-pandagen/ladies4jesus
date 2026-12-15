@@ -73,7 +73,7 @@ export default async function GotJesusPage() {
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blush-soft text-rose">
                   <Icon size={20} />
                 </span>
-                <span className="text-xs font-bold uppercase tracking-widest text-rose/70">Step {i + 1}</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-rose-deep">Step {i + 1}</span>
               </div>
               <h3 className="text-xl font-semibold text-plum" style={{ fontFamily: "var(--font-heading)" }}>
                 {title}
@@ -93,7 +93,7 @@ export default async function GotJesusPage() {
           <blockquote className="mt-6 rounded-xl bg-card px-6 py-5 text-left text-plum italic leading-loose shadow-sm">
             &ldquo;Lord Jesus, I know I am a sinner. I believe You died for me and rose again. I ask You to forgive me and come into my life. I give You my heart. Be my Savior and my Lord. Amen.&rdquo;
           </blockquote>
-          <p className="mt-5 text-sm text-foreground/60">
+          <p className="mt-5 text-sm text-foreground/75">
             If you just prayed that — welcome to the family. We would love to hear from you.
           </p>
           <Button href="/contact" size="lg" className="mt-6">

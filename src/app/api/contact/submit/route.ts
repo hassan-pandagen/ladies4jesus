@@ -53,12 +53,12 @@ export async function POST(req: Request) {
 
   if (body.length < 5) {
     return NextResponse.json(
-      { ok: false, error: "Please write a little more so we can help." },
+      { ok: false, error: "Please write a little more so we can help.", field: "message" },
       { status: 400 }
     );
   }
   if (!validEmail(email)) {
-    return NextResponse.json({ ok: false, error: "Please enter a valid email address." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Please enter a valid email address.", field: "email" }, { status: 400 });
   }
 
   try {

@@ -1,4 +1,5 @@
 import { defineType, defineField } from "sanity";
+import { altField } from "./fields";
 
 export const testimony = defineType({
   name: "testimony",
@@ -21,6 +22,7 @@ export const testimony = defineType({
       title: "Photo",
       type: "image",
       options: { hotspot: true },
+      fields: [altField({ warnOnly: true })],
     }),
     defineField({
       name: "allowComments",

@@ -41,7 +41,7 @@ export default async function AboutPage() {
 
       <Container className="py-16 sm:py-20">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="text-sm font-semibold uppercase tracking-widest text-rose">Our Story</span>
+          <span className="text-sm font-semibold uppercase tracking-widest text-rose-deep">Our Story</span>
           <h2 className="mt-3 text-3xl font-semibold text-plum" style={{ fontFamily: "var(--font-heading)" }}>
             It started with a prayer and a passion
           </h2>
@@ -78,7 +78,7 @@ export default async function AboutPage() {
         {/* Statement of Faith */}
         <div className="mx-auto mt-20 max-w-4xl">
           <div className="text-center">
-            <span className="text-sm font-semibold uppercase tracking-widest text-rose">What we believe</span>
+            <span className="text-sm font-semibold uppercase tracking-widest text-rose-deep">What we believe</span>
             <h2 className="mt-3 text-3xl font-semibold text-plum" style={{ fontFamily: "var(--font-heading)" }}>
               Statement of Faith
             </h2>

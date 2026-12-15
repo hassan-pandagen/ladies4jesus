@@ -23,6 +23,7 @@ export default async function StoriesPage() {
     title: r.title,
     excerpt: r.story,
     imageUrl: r.imageUrl,
+    imageAlt: r.imageAlt,
   }));
 
   return (

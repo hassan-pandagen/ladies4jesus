@@ -59,7 +59,7 @@ export default async function ContactPage() {
                 <p className="text-sm font-semibold text-plum">Submit a story</p>
                 <p className="mt-1 text-sm text-foreground/70">
                   Want to share your testimony?{" "}
-                  <Link href="/stories/submit" className="text-rose-deep hover:underline">
+                  <Link href="/stories/submit" className="text-rose-deep underline underline-offset-2 hover:text-rose-darker">
                     Click here to submit
                   </Link>
                 </p>

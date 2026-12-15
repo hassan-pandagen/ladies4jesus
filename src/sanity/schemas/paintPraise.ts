@@ -1,4 +1,5 @@
 import { defineType, defineField } from "sanity";
+import { altField } from "./fields";
 
 /** Icons Toy can pick per feature card. Kept to a short, meaningful list —
  *  each value maps to a lucide icon in the Paint & Praise page. */
@@ -100,7 +101,7 @@ export const paintPraise = defineType({
         {
           type: "image",
           options: { hotspot: true },
-          fields: [{ name: "caption", title: "Caption", type: "string" }],
+          fields: [altField(), { name: "caption", title: "Caption", type: "string" }],
         },
       ],
       options: { layout: "grid" },

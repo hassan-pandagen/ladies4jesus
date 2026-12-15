@@ -15,6 +15,7 @@ export type ThoughtItem = {
   excerpt: string;
   date: string | null; // ISO
   imageUrl: string | null;
+  imageAlt: string | null;
 };
 
 const ALL = "All";
@@ -80,7 +81,7 @@ export function ThoughtsBrowser({ items }: { items: ThoughtItem[] }) {
               aria-pressed={active === cat}
               className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
                 active === cat
-                  ? "border-rose bg-rose text-white"
+                  ? "border-rose-deep bg-rose-deep text-white"
                   : "border-border bg-card text-foreground/70 hover:border-rose/40 hover:text-rose-deep"
               }`}
             >
@@ -91,7 +92,7 @@ export function ThoughtsBrowser({ items }: { items: ThoughtItem[] }) {
       )}
 
       {q && items.length > 0 && (
-        <p className="mb-8 text-center text-sm text-foreground/60">
+        <p className="mb-8 text-center text-sm text-foreground/75">
           {filtered.length} {filtered.length === 1 ? "result" : "results"} for &ldquo;{q}&rdquo;
         </p>
       )}
@@ -102,10 +103,10 @@ export function ThoughtsBrowser({ items }: { items: ThoughtItem[] }) {
           {items.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border bg-card/50 py-16 text-center">
               <p className="text-lg font-medium text-plum">No devotionals have been posted yet.</p>
-              <p className="mt-2 text-foreground/60">Fresh encouragement is on the way — check back soon.</p>
+              <p className="mt-2 text-foreground/75">Fresh encouragement is on the way — check back soon.</p>
             </div>
           ) : filtered.length === 0 ? (
-            <p className="py-12 text-center text-foreground/60">
+            <p className="py-12 text-center text-foreground/75">
               No devotionals match your search.
             </p>
           ) : (
@@ -120,7 +121,7 @@ export function ThoughtsBrowser({ items }: { items: ThoughtItem[] }) {
                     <div className="relative h-48 w-full overflow-hidden">
                       <Image
                         src={d.imageUrl}
-                        alt={d.title}
+                        alt={d.imageAlt || d.title}
                         fill
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
@@ -128,7 +129,7 @@ export function ThoughtsBrowser({ items }: { items: ThoughtItem[] }) {
                     </div>
                   )}
                   <div className="flex flex-1 flex-col p-6">
-                    <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-foreground/50">
+                    <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-foreground/75">
                       {d.scripture && (
                         <>
                           <BookOpen size={12} />
@@ -172,7 +173,7 @@ export function ThoughtsBrowser({ items }: { items: ThoughtItem[] }) {
               {filtered.map((d) => (
                 <li key={d._id} className="border-b border-border/60 pb-3 last:border-0 last:pb-0">
                   {d.date && (
-                    <span className="block text-xs text-foreground/50">{formatDate(d.date)}</span>
+                    <span className="block text-xs text-foreground/75">{formatDate(d.date)}</span>
                   )}
                   <span className="text-sm font-medium text-plum">{d.title}</span>
                 </li>

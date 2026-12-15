@@ -31,7 +31,7 @@ export default async function SubmitStoryPage() {
 
           <StorySubmitForm />
 
-          <p className="mt-6 text-center text-sm text-foreground/50">
+          <p className="mt-6 text-center text-sm text-foreground/75">
             All submissions are reviewed before publishing. You will hear back within a few days.
           </p>
         </div>

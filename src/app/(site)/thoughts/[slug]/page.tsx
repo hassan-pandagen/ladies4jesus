@@ -56,7 +56,7 @@ export default async function DevotionalDetailPage({ params }: { params: Promise
             <h1 className="text-4xl font-semibold text-plum" style={{ fontFamily: "var(--font-heading)" }}>
               {devotional.title}
             </h1>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-foreground/60">
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-foreground/75">
               {devotional.scripture && (
                 <span className="inline-flex items-center gap-1.5 text-rose-deep">
                   <BookOpen size={14} /> {devotional.scripture}
@@ -69,7 +69,7 @@ export default async function DevotionalDetailPage({ params }: { params: Promise
 
           {devotional.imageUrl && (
             <div className="relative mb-8 aspect-[16/9] w-full overflow-hidden rounded-2xl shadow-md">
-              <Image src={devotional.imageUrl} alt={devotional.title} fill className="object-cover" sizes="(min-width: 768px) 768px, 100vw" />
+              <Image src={devotional.imageUrl} alt={devotional.imageAlt || devotional.title} fill className="object-cover" sizes="(min-width: 768px) 768px, 100vw" />
             </div>
           )}
 
@@ -87,7 +87,9 @@ export default async function DevotionalDetailPage({ params }: { params: Promise
           <div className="space-y-5 text-lg leading-relaxed text-foreground/85">
             {devotional.blocks.length > 0 ? (
               devotional.blocks.map((b, i) => {
-                if (b.style === "h2" || b.style === "h3" || b.style === "h4") {
+                // Keep the editor's level: Heading -> h2, Subheading -> h3, so
+                // screen-reader heading navigation matches the outline.
+                if (b.style === "h2") {
                   return (
                     <h2
                       key={i}
@@ -96,6 +98,17 @@ export default async function DevotionalDetailPage({ params }: { params: Promise
                     >
                       {b.text}
                     </h2>
+                  );
+                }
+                if (b.style === "h3" || b.style === "h4") {
+                  return (
+                    <h3
+                      key={i}
+                      className="pt-1 text-xl font-semibold text-plum"
+                      style={{ fontFamily: "var(--font-heading)" }}
+                    >
+                      {b.text}
+                    </h3>
                   );
                 }
                 if (b.style === "blockquote") {
@@ -111,12 +124,12 @@ export default async function DevotionalDetailPage({ params }: { params: Promise
                 return <p key={i}>{b.text}</p>;
               })
             ) : (
-              <p className="text-foreground/60">This devotion is being written — check back soon.</p>
+              <p className="text-foreground/75">This devotion is being written — check back soon.</p>
             )}
           </div>
 
           {devotional.author && (
-            <p className="mt-8 border-t border-border pt-4 text-sm italic text-foreground/50">
+            <p className="mt-8 border-t border-border pt-4 text-sm italic text-foreground/75">
               &mdash; {devotional.author}
             </p>
           )}

@@ -158,7 +158,7 @@ export default async function PaintAndPraisePage() {
                   <div className="relative aspect-square w-full">
                     <Image
                       src={g.imageUrl}
-                      alt={g.caption || "Paint & Praise photo"}
+                      alt={g.alt || g.caption || "Paint & Praise photo"}
                       fill
                       className="object-cover transition-transform duration-300 hover:scale-105"
                       sizes="(min-width: 768px) 25vw, 50vw"

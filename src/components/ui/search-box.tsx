@@ -39,12 +39,12 @@ export function SearchBox({ value, onChange, placeholder, ariaLabel, onSubmit }:
         placeholder={placeholder}
         aria-label={ariaLabel ?? placeholder}
         enterKeyHint="search"
-        className="w-full rounded-full border border-border bg-card py-3 pl-12 pr-4 text-sm text-foreground placeholder:text-foreground/40 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
+        className="w-full rounded-full border border-border bg-card py-3 pl-12 pr-4 text-sm text-foreground placeholder:text-foreground/70 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
       />
       <button
         type="submit"
         aria-label="Search"
-        className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-foreground/40 transition-colors hover:bg-blush-soft hover:text-rose-deep"
+        className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-foreground/75 transition-colors hover:bg-blush-soft hover:text-rose-deep"
       >
         <Search size={18} />
       </button>
