@@ -129,10 +129,13 @@ Found in a test of all 21 pages in the live sitemap, at phone and desktop size, 
 | Banner titles, all nine pages (lowest) | 3 | 2.29 | 4.71 | 1.86 | 3.99 |
 | Banner sentences, all nine pages (lowest) | 4.5 | 3.26 | 5.58 | 3.14 | 5.53 |
 
-**Still slightly short.** Two banner labels miss 4.5:1 in small bright spots of their photos. Counting only pixels at or within 2px of the letters, at 390, 768, 1280 and 1920px wide:
+**Follow-up the same day.** The Stories and Devotionals labels (bold in the table) still missed 4.5:1 in small bright spots of their photos. All banner labels now have a soft plum glow behind the words only, so the rest of the photo is not darkened. Re-measured on a new local build, on the eight pages with a label, at 320, 390, 768, 1280 and 1920px wide. Worst single pixel in the label's line:
 
-- Stories: lowest 3.82:1. Up to 1.8% of those pixels are under 4.5:1.
-- Devotionals: lowest 4.41:1, at 1920px. Up to 4.3% are under 4.5:1. It passes at 390 and 768px.
+| Label | Lowest at any width |
+| --- | --- |
+| Stories | 5.80 |
+| Devotionals | 5.36 |
+| The other six pages | 5.86 |
 
 **Looked at** by eye at 390 and 1280px: the homepage, `/thoughts`, `/got-jesus`, `/contact` and one story. The photos are darker (paler on the homepage) but still clear, and the words over them are easy to read. No form was submitted and nothing was uploaded.
 
@@ -145,8 +148,7 @@ Found in a test of all 21 pages in the live sitemap, at phone and desktop size, 
 3. **Existing images without descriptions.** The 8 Paint & Praise gallery photos and the 1 approved testimony photo have no description yet. The Studio will ask for them the next time those documents are edited and published. Until then, the pages use the caption or the old fallback text.
 4. **Studio behaviour has not been clicked through.** The rules compile and the heading rule has unit tests, but nobody has opened `/studio` to watch the new messages appear.
 5. **Pages not in the automated tests:** `/blog`, `/paint-praise`, `/got-jesus`, `/about`, and the devotional and story detail pages. Add them to `tests/e2e/accessibility.spec.ts` when convenient.
-6. **Stories and Devotionals banner labels.** Both are slightly short of 4.5:1 in places (see 28 December). A stronger middle stop in `page-hero.tsx`, or a darker photo, would fix them.
-7. **Heading order in one devotional.** `/thoughts/bearing-the-name` starts with a Subheading, "More Than Just Our Words", before any Heading. Change it to Heading in Sanity.
+6. **Heading order in one devotional.** `/thoughts/bearing-the-name` starts with a Subheading, "More Than Just Our Words", before any Heading. Change it to Heading in Sanity.
 
 ## Manual checks (to be filled in by Hassan)
 

@@ -41,15 +41,19 @@ export function PageHero({
           <img src={mobile} alt={imageAlt} className="h-full w-full object-cover" />
         </picture>
         {/* Brand gradient: dark plum at the bottom (where the text sits) fading to
-            a lighter wash up top so the photo still reads. The middle stop sits
-            behind the small label, so going lighter drops it below 4.5:1. */}
+            a lighter wash up top so the photo still reads. The title and
+            sentence rely on this layer for their contrast. */}
         <div className="absolute inset-0 bg-gradient-to-t from-plum/90 via-plum/72 to-plum/40" />
       </div>
 
       <Container className="relative w-full pb-10 pt-24 text-center sm:pb-12">
         {eyebrow && (
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-white">
-            {eyebrow}
+            {/* Soft plum glow behind the label only: keeps it above 4.5:1 over
+                bright spots without darkening the whole photo. */}
+            <span className="relative inline-block before:absolute before:-inset-x-6 before:-inset-y-2 before:-z-10 before:rounded-full before:bg-plum/50 before:blur-md before:content-['']">
+              {eyebrow}
+            </span>
           </p>
         )}
         <h1
