@@ -155,7 +155,7 @@ Found in a test of all 21 pages in the live sitemap, at phone and desktop size, 
 3. **Existing images without descriptions.** The 8 Paint & Praise gallery photos and the 1 approved testimony photo have no description yet. The Studio will ask for them the next time those documents are edited and published. Until then, the pages use the caption or the old fallback text.
 4. **Studio behaviour has not been clicked through.** The rules compile and the heading rule has unit tests, but nobody has opened `/studio` to watch the new messages appear.
 5. **Pages not in the automated tests:** `/blog`, `/paint-praise`, `/got-jesus`, `/about`, and the devotional and story detail pages. Add them to `tests/e2e/accessibility.spec.ts` when convenient.
-6. **Heading order in one devotional.** `/thoughts/bearing-the-name` starts with a Subheading, "More Than Just Our Words", before any Heading. Change it to Heading in Sanity.
+6. **Heading order in one devotional: fixed in Sanity, 2026-12-28.** `/thoughts/bearing-the-name` started with a Subheading. Its three section titles are now Headings.
 
 ## Manual checks (to be filled in by Hassan)
 
