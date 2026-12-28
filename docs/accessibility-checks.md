@@ -99,7 +99,14 @@ Found on the live site. The header is sticky, so going back up a page with Shift
 
 The skip link was not counted: it is drawn above the header and is visible when focused.
 
-Two new Playwright tests cover `/contact` and `/stories/submit`. They fail when the rule is switched off. Type check, lint, 12 unit tests, the build and all 12 Playwright tests pass. Still to do: repeat the check on the live site once this is deployed.
+Two new Playwright tests cover `/contact` and `/stories/submit`. They fail when the rule is switched off. Type check, lint, 12 unit tests, the build and all 12 Playwright tests pass. The live re-check is below.
+
+**Live check after deploy, 2026-12-28.** Headless Chrome on www.ladies4jesus.com at 390 x 844: Tab to the last item, then Shift+Tab all the way back. Nothing was submitted.
+
+| Page | Items checked below the header | Hidden behind the header | Closest to the top of the screen (header ends at 65px) |
+| --- | --- | --- | --- |
+| `/contact` | 21 | 0 | 107px |
+| `/stories/submit` | 24 | 0 | 120px |
 
 ## Button name, text over photos and autofill: 2026-12-28
 
