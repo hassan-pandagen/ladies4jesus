@@ -11,7 +11,7 @@ export async function StoryCta() {
   return (
     <section className="py-20 sm:py-24">
       <Container>
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-plum via-rose-deep to-rose px-7 py-16 text-center shadow-xl sm:px-12 sm:py-20">
+        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-plum via-rose-deep to-rose-deep px-7 py-16 text-center shadow-xl sm:px-12 sm:py-20">
           <div aria-hidden className="pointer-events-none absolute inset-0">
             <Image
               src={ctaImage}
@@ -28,7 +28,7 @@ export async function StoryCta() {
             <h2 className="text-balance text-4xl font-semibold text-white sm:text-5xl" style={{fontFamily:"var(--font-heading)"}}>
               Your story could be someone&apos;s reason to hold on
             </h2>
-            <p className="mt-5 text-lg leading-relaxed text-white/85">
+            <p className="mt-5 text-lg leading-relaxed text-white">
               Somewhere, a woman needs to hear exactly what God has carried you
               through. Share your testimony and become an encouragement to a
               sister.

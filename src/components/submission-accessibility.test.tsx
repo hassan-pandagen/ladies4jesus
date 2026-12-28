@@ -14,12 +14,12 @@ describe("submission accessibility", () => {
 
   it("moves focus into and back out of the report form", async () => {
     render(<ReportButton targetType="story" storyId="story-1" targetLabel="Story" />);
-    const trigger = screen.getByRole("button", { name: "Report this" });
+    const trigger = screen.getByRole("button", { name: "Report this story" });
     fireEvent.click(trigger);
     const reason = screen.getByLabelText(/Reason/);
     await waitFor(() => expect(reason).toHaveFocus());
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Report this" })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Report this story" })).toHaveFocus());
   });
 
   afterEach(() => vi.unstubAllGlobals());

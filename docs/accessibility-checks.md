@@ -101,13 +101,52 @@ The skip link was not counted: it is drawn above the header and is visible when 
 
 Two new Playwright tests cover `/contact` and `/stories/submit`. They fail when the rule is switched off. Type check, lint, 12 unit tests, the build and all 12 Playwright tests pass. Still to do: repeat the check on the live site once this is deployed.
 
+## Button name, text over photos and autofill: 2026-12-28
+
+Found in a test of all 21 pages in the live sitemap, at phone and desktop size, on 28 December 2026. Fixed in the code; not live until this is deployed.
+
+**Fixes**
+
+- **Button name (WCAG 2.5.3).** The story button shows "Report this story", but its name for assistive technology was "Report this". The two now match, so voice control can press it. On comments, the icon-only button is now named "Report this comment". (`report-button.tsx`)
+- **Text over photos and gradients (WCAG 1.4.3).** Page banners have a white label and a stronger plum layer. The homepage banner has a stronger cream layer and darker text. The "Your story" panel now ends in the deeper pink, with white text. (`page-hero.tsx`, `hero.tsx`, `story-cta.tsx`) The pink "4" in the site name is unchanged, because logos are exempt.
+- **Autofill (WCAG 1.3.5).** The visitor's name and email fields on the contact and story forms, and the email field on the question form, now have `autocomplete` hints. The comment form already had them.
+
+**Contrast check.** Headless Chrome, real pixels behind each line of text. Before is the live site; after is a local production build. Each figure is the worst single pixel. Normal text needs 4.5:1 and large text 3:1.
+
+| Text | Needs | 390px before | 390px after | 1280px before | 1280px after |
+| --- | --- | --- | --- | --- | --- |
+| Home: "Leave encouraged." | 3 | 2.07 | 4.12 | 2.33 | 4.34 |
+| Home: tagline | 4.5 | 3.54 | 7.58 | 3.92 | 8.12 |
+| Home: sentence in the "Your story" panel | 4.5 | 3.02 | 4.93 | 3.31 | 5.00 |
+| Banner label: About | 4.5 | 2.29 | 5.21 | 2.31 | 5.28 |
+| Banner label: Blog | 4.5 | 1.89 | 4.97 | 1.81 | 4.51 |
+| Banner label: Contact | 4.5 | 2.52 | 5.67 | 3.99 | 7.91 |
+| Banner label: Got Jesus? | 4.5 | 1.89 | 4.83 | 1.81 | 4.50 |
+| Banner label: Paint & Praise | 4.5 | 1.88 | 4.73 | 1.83 | 4.54 |
+| Banner label: Q&A | 4.5 | 2.23 | 5.44 | 2.95 | 6.56 |
+| Banner label: Devotionals | 4.5 | 1.89 | 4.97 | 1.77 | **4.40** |
+| Banner label: Stories | 4.5 | 1.67 | **3.96** | 1.59 | **3.77** |
+| Banner titles, all nine pages (lowest) | 3 | 2.29 | 4.71 | 1.86 | 3.99 |
+| Banner sentences, all nine pages (lowest) | 4.5 | 3.26 | 5.58 | 3.14 | 5.53 |
+
+**Still slightly short.** Two banner labels miss 4.5:1 in small bright spots of their photos. Counting only pixels at or within 2px of the letters, at 390, 768, 1280 and 1920px wide:
+
+- Stories: lowest 3.82:1. Up to 1.8% of those pixels are under 4.5:1.
+- Devotionals: lowest 4.41:1, at 1920px. Up to 4.3% are under 4.5:1. It passes at 390 and 768px.
+
+**Looked at** by eye at 390 and 1280px: the homepage, `/thoughts`, `/got-jesus`, `/contact` and one story. The photos are darker (paler on the homepage) but still clear, and the words over them are easy to read. No form was submitted and nothing was uploaded.
+
+**Tests:** type check, lint, 12 unit tests, the build and all 12 Playwright tests pass.
+
 ## Known gaps and next steps
 
 1. **Deploy, then re-run Lighthouse on the live URLs.** Add the live results here.
 2. **Video captions.** Visitor-uploaded testimony videos have no captions, which fails WCAG 1.2.2. The lint rule is switched off at that one line with a note pointing here. A fix needs a way to add captions, for example a captions file field in the Studio or auto-generated captions.
 3. **Existing images without descriptions.** The 8 Paint & Praise gallery photos and the 1 approved testimony photo have no description yet. The Studio will ask for them the next time those documents are edited and published. Until then, the pages use the caption or the old fallback text.
 4. **Studio behaviour has not been clicked through.** The rules compile and the heading rule has unit tests, but nobody has opened `/studio` to watch the new messages appear.
-5. **Pages not tested:** `/blog`, `/paint-praise`, `/got-jesus`, `/about`, and the devotional and story detail pages. Add them to `tests/e2e/accessibility.spec.ts` when convenient.
+5. **Pages not in the automated tests:** `/blog`, `/paint-praise`, `/got-jesus`, `/about`, and the devotional and story detail pages. Add them to `tests/e2e/accessibility.spec.ts` when convenient.
+6. **Stories and Devotionals banner labels.** Both are slightly short of 4.5:1 in places (see 28 December). A stronger middle stop in `page-hero.tsx`, or a darker photo, would fix them.
+7. **Heading order in one devotional.** `/thoughts/bearing-the-name` starts with a Subheading, "More Than Just Our Words", before any Heading. Change it to Heading in Sanity.
 
 ## Manual checks (to be filled in by Hassan)
 

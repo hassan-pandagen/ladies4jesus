@@ -76,7 +76,7 @@ export function ReportButton({ targetType, storyId, targetLabel, compact = false
             ? "text-foreground/75 hover:text-rose-deep"
             : "inline-flex items-center gap-1.5 text-xs text-foreground/75 hover:text-rose-deep"
         }
-        aria-label="Report this"
+        aria-label={`Report this ${targetType}`}
         aria-expanded="false"
         aria-controls={formId}
       >

@@ -84,6 +84,7 @@ export function ContactForm() {
           <input
             id="name"
             name="name" {...fieldProps("name")}
+            autoComplete="name"
             type="text"
             placeholder="Jane Smith"
             className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-foreground/70 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
@@ -96,6 +97,7 @@ export function ContactForm() {
           <input
             id="email"
             name="email" {...fieldProps("email")}
+            autoComplete="email"
             type="email"
             placeholder="jane@example.com"
             className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-foreground/70 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"

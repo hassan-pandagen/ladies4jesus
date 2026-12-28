@@ -132,6 +132,7 @@ export function QuestionForm() {
           <input
             id="q-email"
             name="email" {...fieldProps("email")}
+            autoComplete="email"
             type="email"
             placeholder="jane@example.com"
             className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-foreground/70 focus:border-rose/50 focus:outline-none focus:ring-2 focus:ring-rose/20"
