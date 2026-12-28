@@ -12,7 +12,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob: https://cdn.sanity.io",
   "media-src 'self' blob: https://*.public.blob.vercel-storage.com",
   "frame-src https://www.youtube.com https://player.vimeo.com",
-  "connect-src 'self' https://*.sanity.io https://*.api.sanity.io https://*.apicdn.sanity.io https://*.public.blob.vercel-storage.com",
+  // Story videos go from the browser straight to Vercel Blob's upload address.
+  "connect-src 'self' https://vercel.com/api/blob/ https://*.sanity.io https://*.api.sanity.io https://*.apicdn.sanity.io https://*.public.blob.vercel-storage.com",
 ].join("; ");
 
 const securityHeaders = [
