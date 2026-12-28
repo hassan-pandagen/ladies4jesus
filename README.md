@@ -42,8 +42,8 @@ website** and the **CMS** (`/studio`) from the same codebase.
 
 | Layer | Technology |
 | --- | --- |
-| Framework | [Next.js 16.2.7](https://nextjs.org) (App Router, React Server Components) |
-| Language | TypeScript, React 19.2 |
+| Framework | [Next.js 16.5.3](https://nextjs.org) (App Router, React Server Components) |
+| Language | TypeScript, React 19.3 |
 | Styling | Tailwind CSS v4 + custom design tokens (cream / blush / plum / rose palette) |
 | Fonts | `next/font` — Inter (body), Playfair Display & Cormorant Garamond (headings) |
 | CMS | [Sanity](https://www.sanity.io) v6, Studio embedded at `/studio` |
@@ -185,7 +185,7 @@ Stories, Devotionals, and Q&A share a `SearchBox` component (`src/components/ui/
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 24
 - npm (or pnpm/yarn/bun)
 - Access to the Sanity project (`yhnrn8rr`) and a write token for form testing
 
