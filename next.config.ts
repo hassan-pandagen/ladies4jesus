@@ -38,13 +38,13 @@ const nextConfig: NextConfig = {
     // attacker-controlled AVIF *input*. Making the output format explicit keeps
     // this safe even if Next is ever downgraded.
     formats: ["image/webp"],
-    // Optimizer inputs are restricted to the Sanity image CDN — no arbitrary
-    // remote hosts can be passed to /_next/image.
+    // Optimizer inputs are restricted to this site's own Sanity project — no other
+    // project or remote host can be passed to /_next/image.
     remotePatterns: [
       {
         protocol: "https",
         hostname: "cdn.sanity.io",
-        pathname: "/images/**",
+        pathname: "/images/yhnrn8rr/**",
       },
     ],
   },
