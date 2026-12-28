@@ -6,7 +6,7 @@ export async function Welcome() {
   const founderName = settings.founderName ?? "Toy";
 
   return (
-    <section id="about" className="scroll-mt-24 py-20 sm:py-28">
+    <section id="about" className="py-20 sm:py-28">
       <Container className="max-w-3xl text-center">
         <div className="reveal">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-rose-deep">

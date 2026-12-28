@@ -96,7 +96,7 @@ export function QABrowser({ items }: { items: QAItem[] }) {
         </p>
       )}
 
-      <div ref={resultsRef} className="scroll-mt-24">
+      <div ref={resultsRef}>
       {/* Table of contents / index for archived Q&A */}
       {filtered.length > 0 && (
         <div className="mx-auto mb-10 max-w-3xl rounded-2xl border border-border bg-blush-tint/40 p-6">
@@ -138,7 +138,7 @@ export function QABrowser({ items }: { items: QAItem[] }) {
         {filtered.map((item) => {
           const open = openId === item._id;
           return (
-            <div key={item._id} id={`qa-${item._id}`} className="scroll-mt-24 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+            <div key={item._id} id={`qa-${item._id}`} className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
               <button
                 type="button"
                 onClick={() => setOpenId(open ? null : item._id)}

@@ -36,3 +36,28 @@ test("photo and video uploads can be reached with the keyboard", async ({ page }
     await expect(input).toBeFocused();
   }
 });
+
+// The header is sticky, so tabbing back up a page can leave the focused field
+// underneath it (WCAG 2.4.11). `scroll-padding-top` in globals.css prevents that.
+for (const path of ["/contact", "/stories/submit"]) {
+  test(`Shift+Tab never leaves the focused field under the header on ${path}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    for (let i = 0; i < 40; i++) await page.keyboard.press("Tab");
+    const hidden: string[] = [];
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press("Shift+Tab");
+      const name = await page.evaluate(() => {
+        const el = document.activeElement;
+        const header = document.querySelector("header");
+        if (!el || !header || el === document.body || header.contains(el)) return null;
+        const box = el.getBoundingClientRect();
+        const onTop = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        return header.contains(onTop) ? el.id || el.textContent?.trim() || el.tagName : null;
+      });
+      if (name) hidden.push(name);
+    }
+    expect(hidden).toEqual([]);
+  });
+}

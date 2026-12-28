@@ -77,6 +77,30 @@ These are in the working copy and have not been deployed. The live site still sh
 
 A score of 100 means the automated rules pass. It does not mean the site conforms to WCAG.
 
+## Keyboard focus hidden under the header: 2026-12-28
+
+Found on the live site. The header is sticky, so going back up a page with Shift+Tab could leave the focused field or link completely underneath it (WCAG 2.4.11).
+
+**Fix.** `scroll-padding-top: 6rem` on `html` in `globals.css`. The seven `scroll-mt-24` classes were removed in the same change, because the two add up and jumps would have stopped twice as far down. Section jumps still stop 96px from the top.
+
+**Check.** Headless Chrome, Tab forward 48 times and Shift+Tab back 48 times, on one local build with the rule switched off and then on. Nothing was submitted.
+
+| Page | Screen | Hidden before | Hidden after |
+| --- | --- | --- | --- |
+| `/contact` | 390 x 844 | 5, including the name field | 0 |
+| `/contact` | 320 x 640 | 6, including the email field | 0 |
+| `/contact` | 1280 x 800 | 1 | 0 |
+| `/stories/submit` | 390 x 844 | 4, including the video link field | 0 |
+| `/stories/submit` | 320 x 640 | 5, including the name field | 0 |
+| `/stories/submit` | 1280 x 800 | 1 | 0 |
+| `/qa` | 390 x 844 | 4 | 0 |
+| `/qa` | 320 x 640 | 2 | 0 |
+| `/qa` | 1280 x 800 | 0 | 0 |
+
+The skip link was not counted: it is drawn above the header and is visible when focused.
+
+Two new Playwright tests cover `/contact` and `/stories/submit`. They fail when the rule is switched off. Type check, lint, 12 unit tests, the build and all 12 Playwright tests pass. Still to do: repeat the check on the live site once this is deployed.
+
 ## Known gaps and next steps
 
 1. **Deploy, then re-run Lighthouse on the live URLs.** Add the live results here.

@@ -97,7 +97,7 @@ export function ThoughtsBrowser({ items }: { items: ThoughtItem[] }) {
         </p>
       )}
 
-      <div ref={resultsRef} className="grid scroll-mt-24 gap-12 lg:grid-cols-[1fr_280px] lg:gap-16">
+      <div ref={resultsRef} className="grid gap-12 lg:grid-cols-[1fr_280px] lg:gap-16">
         {/* Cards */}
         <div>
           {items.length === 0 ? (

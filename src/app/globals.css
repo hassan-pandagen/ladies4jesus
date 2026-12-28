@@ -60,6 +60,11 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    /* The header is sticky (80px tall, 64px once scrolled). Without this,
+       Shift+Tab back up a form leaves the focused field under it, where nobody
+       can see it (WCAG 2.4.11). It also places every #anchor and "scroll to
+       results" jump, so those elements need no scroll margin of their own. */
+    scroll-padding-top: 6rem;
   }
 
   body {

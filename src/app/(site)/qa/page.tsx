@@ -38,7 +38,7 @@ export default async function QAPage() {
       <Container className="py-16 sm:py-20">
         <QABrowser items={items} />
 
-        <div className="mt-16 scroll-mt-24" id="ask">
+        <div className="mt-16" id="ask">
           <QuestionForm />
         </div>
       </Container>

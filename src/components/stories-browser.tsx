@@ -52,7 +52,7 @@ export function StoriesBrowser({ items }: { items: StoryItem[] }) {
         </p>
       )}
 
-      <div ref={resultsRef} className="scroll-mt-24">
+      <div ref={resultsRef}>
       {items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-card/50 py-16 text-center">
           <p className="text-lg font-medium text-plum">No stories have been shared yet.</p>

@@ -89,7 +89,7 @@ export async function Featured() {
             <Link
               key={href}
               href={href}
-              className="reveal group scroll-mt-24 overflow-hidden rounded-[1.5rem] border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-rose/30 hover:shadow-xl hover:shadow-rose/5"
+              className="reveal group overflow-hidden rounded-[1.5rem] border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-rose/30 hover:shadow-xl hover:shadow-rose/5"
             >
               <div className="relative h-48 w-full overflow-hidden">
                 <Image
