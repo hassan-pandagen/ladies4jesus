@@ -2,6 +2,7 @@ import { Mail } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/ui/logo";
+import { SiteCredit } from "@/components/site-credit";
 import { navItems, siteConfig } from "@/lib/site";
 
 const socials = [
@@ -110,19 +111,7 @@ export function SiteFooter() {
           <p>&copy; {new Date().getFullYear()} {siteConfig.name}. Made with love and prayer.</p>
           <div className="flex flex-col items-center gap-1 sm:flex-row sm:gap-4">
             <p>To God be the glory.</p>
-            {/* External agency credit — nofollow so this site-wide outbound link
-                isn't treated as a link scheme by Google. */}
-            <p>
-              Designed &amp; developed by{" "}
-              <a
-                href="https://www.pandacodegen.com/work/ladies-4-jesus"
-                target="_blank"
-                rel="nofollow noopener noreferrer"
-                className="font-medium text-foreground/80 underline-offset-4 transition-colors hover:text-rose-deep hover:underline"
-              >
-                PandaCodeGen
-              </a>
-            </p>
+            <SiteCredit />
           </div>
         </Container>
       </div>

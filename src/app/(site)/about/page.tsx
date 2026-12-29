@@ -49,6 +49,18 @@ export default async function AboutPage() {
             {storyParagraphs.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
+            <p>
+              Our website was designed and built by{" "}
+              <a
+                href="https://www.pandacodegen.com/work/ladies-4-jesus"
+                target="_blank"
+                rel="noopener"
+                className="font-medium text-rose-deep underline underline-offset-4 hover:text-rose-darker"
+              >
+                PandaCodeGen
+              </a>
+              .
+            </p>
           </div>
 
           {/* Small founder credit — this page is about the ministry, not one person */}
