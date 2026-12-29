@@ -1,10 +1,10 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@/lib/use-page-path";
 
 /** Agency credit for the footer. Homepage only; renders nothing elsewhere. */
 export function SiteCredit() {
-  if (usePathname() !== "/") return null;
+  if (usePagePath() !== "/") return null;
   return (
     <p>
       Website by{" "}

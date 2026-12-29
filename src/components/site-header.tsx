@@ -3,17 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui/logo";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { navItems } from "@/lib/site";
+import { usePagePath } from "@/lib/use-page-path";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Scroll-aware: header condenses + gains a frosted background after scrolling.
